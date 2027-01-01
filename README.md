@@ -1,0 +1,32 @@
+# Wkurwiony Janusz: Lewy Pas
+
+Gra 3D na telefon. Przesuwasz palcem, długie walą same, wszyscy na prawy.
+Dla dorosłych uszu. Uwaga, migające światła.
+
+## Jak odpalić u siebie
+
+Gra musi iść przez serwer, samo kliknięcie w `index.html` nie zadziała:
+
+    python3 -m http.server 8000
+
+i wchodzisz na http://localhost:8000. Edycję sylwestrową włączysz adresem z `#sylwester` na końcu.
+
+## Co gdzie leży
+
+- `index.html` - cała gra: wygląd, zasady, bossowie, grafika 3D
+- `modele.json` - modele aut i postaci
+- `g/` - głosy, `r/` - ryje, `m_*.mp3` - muzyka w czterech warstwach (150 BPM, równe pętle)
+- `vendor/` - three.js i czcionka, razem z licencjami
+- `narzedzia/numer.py` - skrypt, który składa muzykę
+
+## Jak zmieniamy
+
+1. Nowa rzecz = nowa gałąź, np. `miasto`.
+2. Sprawdzasz na telefonie.
+3. Pull request do `main`. To, co jest w `main`, widzą gracze.
+
+Nie zmieniaj klucza zapisu `janusz-lewy-pas` ani id ulepszeń, bo gracze stracą kasę i artefakty.
+
+## Podziękowania i licencje
+
+three.js (MIT), Barlow Condensed (OFL). Głosy wygenerowało AI (Supertonic 3). Marki w grze są zmyślone.
