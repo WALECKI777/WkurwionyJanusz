@@ -284,7 +284,9 @@ def t_darcie_ryja(b, a):
     los = random.Random(3)
     with wave.open(f, 'wb') as w:
         w.setparams((1, 2, 48000, 0, 'NONE', ''))
-        w.writeframes(b''.join(struct.pack('<h', int(max(-1, min(1, (.002 if i < 48000 * 5 else .45) * (los.gauss(0, .5) + math.sin(i * .1)))) * 32000)) for i in range(48000 * 14)))
+        kawal = lambda sila: b''.join(struct.pack('<h', int(max(-1, min(1, sila * (los.gauss(0, .5) + math.sin(i * .1)))) * 32000)) for i in range(48000))
+        # ryk trwa minutę, żeby wolna maszyna zdążyła przejść całą próbę
+        w.writeframes(kawal(.002) * 5 + kawal(.45) * 60)
     br = b.browser_type.launch(executable_path=os.environ.get('CHROME') or None, args=ARGI + ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', f'--use-file-for-fake-audio-capture={f}%noloop'])
     pg = otworz(br, a)
     pg.tap('#bMi')
@@ -353,6 +355,49 @@ def t_zasady_krajow(b, a):
     assert r['de'] and r['ucieczka'] == 0 and r['at'] == [1, 1], r
     for k in ('policie', 'knedel', 'blitzer', 'krowa', 'jodler'):
         assert r[k][0] >= 3 and not r[k][1], (k, r[k])
+
+
+def t_zachod(b, a):
+    """Włochy: skutery i uparci kierowcy. Francja: rondo puszcza dopiero przez SORTIE, a po szóstym kółku wyrzuca żandarm. Hiszpania: bez kawy Janusz zasypia. Portugalia: fala boli tylko na mokrych pasach."""
+    pg = otworz(b, a)
+    r = pg.evaluate("""()=>{window.__stop=1;const J=__J,G=J.G,S=J.save,o={};for(const t of J.TRASA)S.gw[t.k]=7;const jedz=(k,s,f)=>{S.kraj=k;J.nowa();for(let i=0;i<s*60&&G.st==='gra';i++){G.zycie=3;G.kur=G.cis=0;G.nb=G.ng=G.nzd=999;f(i);J.tick(1/60);if(i%40===0)J.rysuj(.016)}};const puste=()=>{G.nw=999;G.ents=G.ents.filter(e=>e.k!=='auto')};
+      let up=0;const sk=new Set;jedz('it',40,()=>{for(const e of G.ents){if(e.zt>50)up=1;if(e.sk)sk.add(e)}G.moc=6});o.it=[sk.size>3,up];
+      let c=0;jedz('fr',75,()=>{puste();G.barT=99;if(G.ron)c=Math.max(c,G.ron.o);G.tx=G.zj?J.pasy().find(l=>Math.abs(l-G.zj.x)>1.6):0});o.zandarm=[c,G.ron===null,G.okr];
+      jedz('fr',40,()=>{puste();G.barT=99;if(G.zj)G.tx=G.zj.x});o.zjazd=[G.ronN,G.ron===null,G.okr,G.t>20];
+      let w=9;jedz('fr',40,()=>{G.nw=999;G.ronN=9;const q=G.ents.filter(e=>e.m==='barykada');if(q.length)w=Math.min(w,J.pasy().length-new Set(q.map(e=>e.lx)).size)});o.wolny=w;
+      jedz('es',45,()=>{puste();G.proj=[];G.tx=0});o.sen=[G.zasn>0,G.dzwT>0];
+      jedz('es',45,()=>{puste();G.tyl=[];const p=G.proj.find(p=>p.k==='kawa');if(p)G.tx=p.tx});o.kawa=G.zasn;jedz('es',30,()=>{puste();G.proj=[];G.sen=0;const q=G.tyl.map(q=>q.x);G.tx=J.pasy().find(l=>!q.some(x=>Math.abs(x-l)<1))});o.byki=G.dzwT;
+      jedz('pt',45,()=>{puste();G.tx=0});o.fala=G.zmok>0;
+      jedz('pt',45,()=>{puste();G.tx=G.fal?J.pasy().find(l=>!J.mokro(l)):0});o.sucho=G.zmok;
+      for(const q of ['nonna','pizza','mim','traktor','byk','toro','gallo','falowa']){S.kraj='pl';J.nowa();G.plan=[q,q];G.t=49.9;G.ents=[];const r=new Set;for(let i=0;i<60*18;i++){G.zycie=5;G.nw=999;for(const e of G.ents)if(e.b===q){e.hp=e.hp0;r.add(e.akt)}J.tick(1/60);for(const p of G.proj)r.add(p.k);if(i%97===0)J.rysuj(.016)}for(const e of G.ents)if(e.b===q)e.hp=1;for(let i=0;i<900&&G.ents.some(e=>e.b===q&&e.st==='jedzie');i++){G.zycie=5;G.tx=G.ents.find(e=>e.b===q).x;J.tick(1/60)}o[q]=[r.size,G.ents.some(e=>e.b===q&&e.st==='jedzie')]}return o}""")
+    assert r['it'] == [True, 1], r
+    assert r['zandarm'][0] == 6 and r['zandarm'][1] and r['zandarm'][2] >= 6, r
+    assert r['zjazd'] == [1, True, 0, True] and r['wolny'] == 1, r
+    assert r['sen'] == [True, True] and r['kawa'] == 0 and r['byki'] == 0 and r['fala'] and r['sucho'] == 0, r
+    for k in ('nonna', 'pizza', 'mim', 'traktor', 'byk', 'toro', 'gallo', 'falowa'):
+        assert r[k][0] >= 2 and not r[k][1], (k, r[k])
+
+
+def t_zakonczenie(b, a):
+    """Wygrana w Portugalii pokazuje zakończenie i daje złoty lakier, a na każdym poziomie trudności wszystkie kraje się uruchamiają."""
+    pg = otworz(b, a, json.dumps({'kasa': 0, 'lvl': 5, 'kraj': 'pt', 'gw': {k: 1 for k in ('pl', 'cz', 'de', 'at', 'it', 'fr', 'es')}, 'up': {}, 'tn': {}, 'ar': {}, 'ak': []}), w=360, h=640)
+    pg.tap('#zT')
+    pg.evaluate("document.querySelector('[data-g]').click()")
+    assert pg.evaluate('__J.save.zl') == 0
+    pg.tap('#start', force=True)
+    pg.wait_for_function("__J.G.kr==='pt'")
+    w = pg.evaluate("""()=>{window.__stop=1;const J=__J,G=J.G;for(let i=0;i<60*400&&G.st==='gra';i++){G.zycie=G.maxz;for(const e of G.ents)if(e.k==='boss'||e.k==='tir')e.hp=Math.min(e.hp,1);J.tick(1/60)}return G.wygr}""")
+    assert w and pg.is_visible('#fin') and '/ 24' not in pg.inner_text('#fiL') and '8 z 24' in pg.inner_text('#fiL'), pg.inner_text('#fiL')
+    q = pg.locator('#fiZ').bounding_box()
+    assert q['y'] + q['height'] <= 640, q
+    pg.tap('#fiZ')
+    pg.evaluate("document.querySelector('[data-g]').click();__J.rysuj(.016)")
+    assert pg.evaluate('__J.save.zl') == 1
+    kod = pg.evaluate('__J.kod()')
+    assert pg.evaluate('k=>{const o=__J.odkoduj(k);return [o.zl,o.kraj,o.gw.pt&1]}', kod) == [1, 'pt', 1]
+    for tr in (1, 2):
+        r = pg.evaluate("""tr=>{const J=__J,G=J.G,S=J.save,o=[];S.tro=2;S.tr=tr;for(const k of ['cz','de','at','it','fr','es','pt']){S.kraj=k;J.nowa();for(let i=0;i<60*60&&G.st==='gra';i++){G.zycie=9;J.tick(1/60);if(i%90===0)J.rysuj(.016)}o.push(G.st==='gra'&&G.kr===k&&isFinite(G.x))}return o}""", tr)
+        assert all(r), (tr, r)
 
 
 def t_przyczepy_i_golfetti(b, a):

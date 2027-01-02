@@ -1,5 +1,14 @@
 # Co nowego
 
+## 6.0 (2 stycznia 2027)
+
+- Wyprawa ma koniec: Włochy, Francja, Hiszpania i Portugalia, razem 24 gwiazdki
+- Włochy: skutery z każdej strony i kierowcy, którzy nie zjeżdżają za pierwszym razem. Bossowie: Nonna z wałkiem i Piec na kółkach
+- Francja: rondo bez końca ze zjazdem SORTIE i barykady strajkujących. Bossowie: Mim i Rolnik na traktorze
+- Hiszpania: bez kawy Janusz zasypia za kółkiem, a od przodu biegną byki. Bossowie: Byk Paco i Torreador
+- Portugalia: fale z oceanu i tramwaje. Bossowie: Kogut z pamiątek i Teściowa na skuterze wodnym
+- Zakończenie na plaży i nagroda: złoty lakier
+
 ## 5.0 (2 stycznia 2027)
 
 - Wyprawa z Radomia do Portugalii: mapa, gwiazdki i magnesy na lodówkę za każdy kraj
