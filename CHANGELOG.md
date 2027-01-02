@@ -1,5 +1,9 @@
 # Co nowego
 
+## 2.3 (2 stycznia 2027)
+
+- Kody na kasę: zakładka Bilety, kafelek Zapis i kody. Każdy działa raz
+
 ## 2.2 (2 stycznia 2027)
 
 - Bilet do Egiptu tańszy: 5000 zł zamiast 10 000 zł
