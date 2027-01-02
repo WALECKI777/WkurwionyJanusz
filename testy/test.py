@@ -9,6 +9,7 @@ from playwright.sync_api import sync_playwright
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
 BLEDY = []
+ARGI = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required']
 
 
 class Cichy(http.server.SimpleHTTPRequestHandler):
@@ -195,7 +196,7 @@ def t_sciana_chwaly(b, a):
         zap.append((f, d))
         if stan['pada']:
             return route.abort()
-        o = {'rk_nick': {'ok': d.get('p_nick') != 'Zajęty', 'nick': d.get('p_nick'), 'blad': 'zajety'}, 'rk_start': '11111111-1111-1111-1111-111111111111', 'rk_koniec': {'ok': True, 'miejsce': 2, 'rekord': True},
+        o = {'rk_nick': {'ok': d.get('p_nick') != 'Zajęty', 'nick': d.get('p_nick'), 'blad': 'zajety'}, 'rk_start': '11111111-1111-1111-1111-111111111111', 'rk_ludzie': [{'n': 'Kowal', 'km': 0.9}, {'n': '<b>Zły</b>', 'km': 2.1}], 'rk_zepchnij': 1, 'rk_wiesci': {'ile': 0, 'top': []}, 'rk_koniec': {'ok': True, 'miejsce': 2, 'rekord': True},
              'rk_top': {'top': [{'m': 1, 'n': '<img src=x onerror=alert(1)>', 'km': 44.4, 'p': 300, 'ja': False}, {'m': 2, 'n': 'Wąsaty', 'km': 12.34, 'p': 90, 'ja': True}], 'ja': {'m': 2, 'n': 'Wąsaty', 'km': 12.34, 'p': 90}, 'ilu': 2}}[f]
         route.fulfill(json=o)
     ctx0 = b.new_context
@@ -221,7 +222,7 @@ def t_sciana_chwaly(b, a):
     pg.wait_for_function("__J.G.st==='gra'&&__J.G.bk")
     pg.evaluate("()=>{window.__stop=1;const J=__J,G=J.G;for(let i=0;i<60*400&&G.st==='gra';i++){G.zycie=Math.min(G.zycie,1);J.tick(1/60)}}")
     pg.wait_for_function('document.getElementById("wA").textContent.includes("Miejsce 2")')
-    assert [x[0] for x in zap[-2:]] == ['rk_start', 'rk_koniec'] and zap[-1][1]['p_km'] > 0
+    assert {'rk_start', 'rk_koniec'} <= {x[0] for x in zap} and [x for x in zap if x[0] == 'rk_koniec'][-1][1]['p_km'] > 0
     pg.tap('#wA')
     pg.wait_for_function('document.querySelectorAll("#scL li").length===2')
     assert pg.locator('#scL img').count() == 0 and 'miejsce 2 z 2' in pg.inner_text('#scJ')
@@ -232,7 +233,7 @@ def t_sciana_chwaly(b, a):
     pg.tap('#pauza', force=True)
     pg.tap('#pzM', force=True)
     pg.wait_for_function('!document.getElementById("wynik").hidden&&document.getElementById("wA").textContent.includes("Miejsce 2")')
-    assert zap[-1][0] == 'rk_koniec' and zap[-1][1]['p_km'] > 0 and len(zap) > ile and pg.evaluate('__J.save.kasa+__J.G.kasa*0') >= kasa, 'zjazd z pauzy gubi wynik'
+    assert [x for x in zap[ile:] if x[0] == 'rk_koniec'][-1][1]['p_km'] > 0 and pg.evaluate('__J.save.kasa+__J.G.kasa*0') >= kasa, 'zjazd z pauzy gubi wynik'
     pg.evaluate('__J.RK.otworz(0)')
     stan['pada'] = True
     pg.tap('#scP button:nth-child(2)')
@@ -242,6 +243,68 @@ def t_sciana_chwaly(b, a):
     pg.evaluate("()=>{const J=__J,G=J.G;for(let i=0;i<60*400&&G.st==='gra';i++){G.zycie=Math.min(G.zycie,1);J.tick(1/60)}}")
     pg.wait_for_function('document.getElementById("wA").textContent.includes("Nie udało")')
     BLEDY[:] = [x for x in BLEDY if 'ERR_FAILED' not in x]
+
+
+def t_ludzie_na_pasie(b, a):
+    """W Bez końca jadą gracze ze ściany i własny rekord, zepchnięci lecą do bazy, a wieść o zepchnięciu czeka w menu."""
+    zap = []
+
+    def baza(route):
+        f, d = route.request.url.split('/')[-1], json.loads(route.request.post_data or '{}')
+        zap.append((f, d))
+        route.fulfill(json={'rk_start': '11111111-1111-1111-1111-111111111111', 'rk_koniec': {'ok': True, 'miejsce': 1, 'rekord': True}, 'rk_zepchnij': 2,
+                            'rk_ludzie': [{'n': 'Kowal', 'km': 1.1}, {'n': 'Obok', 'km': 1.2}, {'n': 'Wójt', 'km': 2.4}],
+                            'rk_wiesci': {'ile': 7, 'top': [{'n': '<img src=x>', 'km': 21.37, 'tr': 0}, {'n': 'Kowal', 'km': 21.37, 'tr': 1}]}}[f])
+    ctx0 = b.new_context
+
+    def nowy(**k):
+        c = ctx0(**k)
+        c.route('**/rest/v1/rpc/*', baza)
+        return c
+    b.new_context = nowy
+    zapis = json.dumps({'kasa': 0, 'nick': 'Wąsaty', 'klucz': 'a' * 32, 'bkr': [1.8, 0, 0], 'up': {}, 'tn': {}, 'ar': {}, 'ak': []})
+    pg = otworz(b, a, zapis, rk={'url': a.rstrip('/'), 'key': 'x'})
+    b.new_context = ctx0
+    pg.wait_for_function('!document.getElementById("wie").hidden')
+    t = pg.inner_text('#wie')
+    assert '21,37' in t and 'jeszcze 5' in t and pg.locator('#wiL img').count() == 0, t
+    pg.tap('#wiR')
+    pg.wait_for_function("__J.G.st==='gra'&&__J.G.bk&&__J.G.lud.length===3")
+    r = pg.evaluate("""()=>{window.__stop=1;const J=__J,G=J.G,w=[];for(let i=0;i<60*70&&G.st==='gra';i++){G.zycie=3;const e=G.ents.find(e=>e.lud&&e.st==='jedzie');if(e){if(!w.includes(e.lud.n)){w.push(e.lud.n);J.rysuj(.016)}G.tx=e.x;if(e.z>-60)e.hp=Math.min(e.hp,3)}J.tick(1/60)}G.zycie=1;for(let i=0;i<60*400&&G.st==='gra';i++){G.zycie=Math.min(G.zycie,1);J.tick(1/60)}return [w,G.zep]}""")
+    assert r[0] == ['Kowal', 'Twój rekord', 'Wójt'] and r[1] == ['Kowal', 'Wójt'], r
+    pg.wait_for_function('document.getElementById("wA").textContent.includes("Miejsce 1")')
+    pg.wait_for_timeout(300)
+    assert zap[-1][0] == 'rk_zepchnij' and zap[-1][1]['p_nicki'] == ['Kowal', 'Wójt'], zap[-1]
+
+
+def t_darcie_ryja(b, a):
+    """Próba mikrofonu rozróżnia ciszę od ryku, ryk spycha auta, gardło się zdziera, a sama muzyka z głośnika nic nie robi."""
+    import math, random, struct, tempfile, wave
+    f = tempfile.NamedTemporaryFile(suffix='.wav', delete=False).name
+    los = random.Random(3)
+    with wave.open(f, 'wb') as w:
+        w.setparams((1, 2, 48000, 0, 'NONE', ''))
+        w.writeframes(b''.join(struct.pack('<h', int(max(-1, min(1, (.002 if i < 48000 * 5 else .45) * (los.gauss(0, .5) + math.sin(i * .1)))) * 32000)) for i in range(48000 * 14)))
+    br = b.browser_type.launch(executable_path=os.environ.get('CHROME') or None, args=ARGI + ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', f'--use-file-for-fake-audio-capture={f}%noloop'])
+    pg = otworz(br, a)
+    pg.tap('#bMi')
+    pg.tap('#miD')
+    pg.wait_for_function("document.getElementById('miS').textContent==='DRZYJ RYJA!'")
+    assert not pg.evaluate('__J.MIC.on')
+    pg.wait_for_function('__J.MIC.on')
+    assert pg.inner_text('#miZ') == 'Jadę!' and pg.evaluate('__J.MIC.nad') > 9
+    pg.tap('#miZ')
+    assert 'włączone' in pg.inner_text('#bMi')
+    br.close()
+    os.unlink(f)
+    pg = otworz(b, a)
+    r = pg.evaluate("""()=>{window.__stop=1;const J=__J,G=J.G,M=J.MIC,sum=(...v)=>10*Math.log10(v.reduce((s,d)=>s+10**(d/10),0));let t=0,krzyk=-200,gl=0;
+      M.an='m';M.ao='o';M.on=true;M.tlo=-62;M.L=-18;M.zak=14;const out=()=>-16+6*Math.sin(t*15.7)+gl;M.db=a=>a==='o'?out():sum(-62,out()-20+2*Math.sin(t*3),krzyk);
+      const leci=(s,f)=>{let mx=0;for(let i=0;i<s*60;i++){t+=1/60;M.krok(1/60);mx=Math.max(mx,M.r);f&&f()}return mx};
+      const cisza=leci(20);krzyk=-14;const ryk=leci(.5);krzyk=-200;leci(1);gl=10;const glosniej=leci(3);gl=0;leci(6);krzyk=-14;const znow=leci(.5);leci(8);const halas=M.r;
+      krzyk=-200;M.krok=()=>{};const bieg=r=>{J.nowa();G.nw=G.nb=G.ng=99;M.r=r;G.tx=G.x=0;G.ents=[{k:'auto',m:'auto_czerwone',x:0,lx:0,lane:1,z:-30,hp:900,hp0:900,v:5,hw:1.12,hl:2.2,st:'jedzie',t:0,fl:0,sc:1,yaw:0,roll:0,y:0,wt:0}];for(let i=0;i<60;i++){G.sh=0;J.tick(1/60)}return [900-(G.ents[0]?.hp??0),G.gaZ]};const a=bieg(0),b=bieg(1);J.nowa();M.r=1;let g=0;for(;g<600&&!G.gaZ;g++)J.tick(1/60);J.rysuj(.016);return {cisza,ryk,glosniej,znow,halas,a,b,g:g/60,hud:!document.getElementById('gar').hidden}}""")
+    assert r['cisza'] == 0 and r['ryk'] > .5 and r['glosniej'] < .2 and r['znow'] > .5 and r['halas'] < .1, r
+    assert r['a'][0] == 0 and r['b'][0] > 3 and 2 < r['g'] < 4 and r['hud'], r
 
 
 def t_obsada(b, a):
@@ -400,7 +463,7 @@ def main():
     filtr = sys.argv[1] if len(sys.argv) > 1 else ''
     zle = 0
     with sync_playwright() as p:
-        opcje = {'args': ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required']}
+        opcje = {'args': ARGI}
         if os.environ.get('CHROME'):
             opcje['executable_path'] = os.environ['CHROME']
         for n, f in [(n, f) for n, f in globals().items() if n.startswith('t_') and filtr in n]:

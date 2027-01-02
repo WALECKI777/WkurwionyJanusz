@@ -1,5 +1,11 @@
 # Co nowego
 
+## 4.0 (2 stycznia 2027)
+
+- Drzyj ryja: włączasz mikrofon, wrzeszczysz, a auta zjeżdżają. Im głośniej, tym szybciej. Głos nie opuszcza telefonu
+- Żywi ludzie na lewym pasie: w trybie Bez końca spotykasz graczy ze Ściany chwały tam, gdzie padli, i własny rekord
+- Zepchnięty dostaje wiadomość, kto go wyprzedził, i przycisk na rewanż
+
 ## 3.3.2 (2 stycznia 2027)
 
 - Poprawka: zjazd z pauzy w trybie Bez końca zapisuje kilometry i kasę, wcześniej przepadały
