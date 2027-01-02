@@ -38,7 +38,7 @@ def t_menu(b, a):
     for w, h in ((390, 760), (360, 640), (430, 930)):
         pg = otworz(b, a, w=w, h=h)
         assert 'Jazda' in pg.inner_text('#start') and 'Napierdalanka' in pg.inner_text('#startB')
-        for i in ('start', 'startB', 'zW', 'zT', 'zA', 'zB', 'garaz'):
+        for i in ('start', 'startB', 'trud', 'zW', 'zT', 'zA', 'zB', 'garaz'):
             q = pg.locator('#' + i).bounding_box()
             assert q['x'] >= 0 and q['x'] + q['width'] <= w + 1 and q['y'] + q['height'] <= h + 1, f'#{i} wystaje na {w}x{h}: {q}'
         pg.context.close()
@@ -95,13 +95,68 @@ def t_kody_na_kase(b, a):
     assert wpisz(' próbny łoś ')[1] == 1500
     assert wpisz('PROBNYLOS')[1] == 1500, 'kod zadziałał dwa razy'
     assert wpisz('probny komplet')[1] == 99999
-    r = pg.evaluate("()=>{const s=__J.save,o=__J.odkoduj(__J.kod());return [s.up,Object.values(s.tn).every(v=>v===2),Object.values(s.ar).every(v=>v===3),s.ak.length,s.bil.eg,s.bij.pok,o&&o.kasa]}")
+    r = pg.evaluate("()=>{const s=__J.save,o=__J.odkoduj(__J.kod());return [s.up,Object.values(s.tn).every(v=>v===2),Object.values(s.ar).every(v=>v===5),s.ak.length,s.bil.eg,s.bij.pok,o&&o.kasa]}")
     assert r[0] == {'zar': 10, 'palec': 8, 'blacha': 2, 'kur': 6} and r[1:] == [True, True, 3, 1, 4, 99999], r
     pg.tap('#zpZ')
     pg.tap('#start', force=True)
     pg.wait_for_function("__J.G.st==='gra'")
     r = pg.evaluate("()=>{window.__stop=1;for(let i=0;i<900;i++)__J.tick(1/60);__J.rysuj(.016);return __J.G.t}")
     assert r > 10
+
+
+WSZYSTKO = "()=>{const J=__J,s=J.save;Object.assign(s.up,{zar:10,palec:8,blacha:2,kur:6});for(const t of J.TN)s.tn[t.id]=2}"
+
+
+def t_poziomy_trudnosci(b, a):
+    """Hard otwiera się po kupieniu wszystkiego, Pokurwiony po trzech wygranych na Hardzie."""
+    pg = otworz(b, a)
+    pg.tap('#trud button:nth-child(2)')
+    assert pg.evaluate('__J.save.tr') == 0 and 'Warsztat' in pg.inner_text('#trI')
+    pg.evaluate(WSZYSTKO)
+    pg.evaluate('__J.zakladka(0)')
+    pg.tap('#trud button:nth-child(3)')
+    assert pg.evaluate('__J.save.tr') == 0 and '3 razy' in pg.inner_text('#trI')
+    pg.tap('#trud button:nth-child(2)')
+    assert pg.evaluate('[__J.save.tr,__J.pasy().length]') == [1, 5]
+    r = pg.evaluate("""()=>{window.__stop=1;const J=__J,G=J.G,o=[],l=J.save.lvl;for(let g=0;g<3;g++){J.nowa();let m=0;for(let i=0;i<60*300&&G.st==='gra';i++){G.zycie=7;G.moc=900;J.tick(1/60);m=Math.max(m,new Set(G.ents.filter(e=>e.k==='auto').map(e=>e.lane)).size)}o.push([G.wygr,m])}return [o,J.save.hL,J.save.tro,J.save.lvl===l]}""")
+    assert all(x == [True, 5] for x in r[0]) and r[1:] == [3, 2, True], r
+    pg.evaluate('__J.domenu()')
+    pg.tap('#trud button:nth-child(3)')
+    r = pg.evaluate("""()=>{const J=__J,G=J.G;J.nowa();let pp=0,duo=0;for(let i=0;i<60*300&&G.st==='gra';i++){G.zycie=7;G.moc=900;J.tick(1/60);pp+=G.ents.some(e=>e.pp)?1:0;duo=Math.max(duo,G.ents.filter(e=>e.k==='boss').length)}J.rysuj(.016);return [J.save.tr,pp>0,duo,J.save.hP]}""")
+    assert r == [2, True, 2, 1], r
+
+
+def t_anglia(b, a):
+    """W Anglii auta zjeżdżają w lewo i są taryfy, piętrusy oraz nowi bossowie."""
+    pg = otworz(b, a)
+    pg.evaluate('()=>{__J.save.kasa=20000;__J.zakladka(3)}')
+    pg.tap('[data-k=an]')
+    r = pg.evaluate("""()=>{window.__stop=1;const J=__J,G=J.G,m=new Set,bo=new Set;let lewo=0,prawo=0;J.nowa();for(let i=0;i<60*220&&G.st==='gra';i++){G.zycie=5;G.moc=12;J.tick(1/60);for(const e of G.ents){if(e.k==='auto')m.add(e.m);if(e.k==='boss')bo.add(e.b);if(e.st==='ucieka'&&e.t>1&&e.k==='auto')e.x<-4?lewo++:prawo++}}J.rysuj(.016);return [J.save.kraj,J.save.kasa>=0,[...m],[...bo],lewo>50,prawo,J.save.nr]}""")
+    assert r[0] == 'an' and 'taxi' in r[2] and 'pietrus' in r[2] and {'nigel', 'gwardia'} <= set(r[3]) and r[4] and r[5] == 0 and r[6] == 1, r
+
+
+def t_szperacz_i_jupitery(b, a):
+    """Przyciski pojawiają się po założeniu i naprawdę grzeją auta."""
+    pg = otworz(b, a)
+    pg.tap('#start', force=True)
+    pg.wait_for_function("__J.G.st==='gra'")
+    assert not pg.is_visible('#bSz') and not pg.is_visible('#bJu')
+    pg.evaluate("()=>{window.__stop=1;__J.domenu();__J.save.tn.szperacz=__J.save.tn.jupitery=2;__J.nowa()}")
+    for i, k in (('#bSz', 'szp'), ('#bJu', 'jup')):
+        q = pg.locator(i).bounding_box()
+        assert q['x'] >= 0 and q['x'] + q['width'] <= 390, q
+        pg.evaluate("()=>{const G=__J.G;G.nSz=G.nJu=0;G.ents.length=0;G.shots.length=0;G.rate=0;G.ents.push({k:'auto',m:'auto_czerwone',x:2.7,lane:2,z:-30,hp:500,hp0:500,v:0,hw:1.1,hl:2.2,st:'jedzie',t:0,fl:0,sc:1,yaw:0,roll:0,y:0,wt:0})}")
+        pg.tap(i, force=True)
+        r = pg.evaluate("k=>{const G=__J.G,w=G[k]>0;G.rate=6;for(let i=0;i<90;i++){G.shots.length=0;G.sh=0;__J.tick(1/60)}__J.rysuj(.016);return [w,G.ents[0]?.hp??0]}", k)
+        assert r[0] and r[1] < 490, (i, r)
+
+
+def t_zapas_po_wszystkim(b, a):
+    """Gaśnica dobijająca bossa w trakcie gradu kotletów nie wywala gry."""
+    pg = otworz(b, a)
+    pg.evaluate(WSZYSTKO)
+    r = pg.evaluate("""()=>{window.__stop=1;const J=__J,G=J.G;for(const x of J.AR)J.save.ar[x.id]=5;J.save.tro=2;for(let g=0;g<8;g++){J.save.tr=g%3;J.save.ak=[['gasnica','magnes','lupa'],['gasnica','termos','zdrapka'],['gasnica','antyradar','tasma']][g%3];J.nowa();for(let i=0;i<60*240&&G.st==='gra';i++){if(i%40===0){G.tx=(Math.random()-.5)*10;J.salto();J.slimak();J.szperacz();J.jupitery()}J.tick(1/60)}if(G.st==='gra')return 'nie kończy się: '+g}return 'ok'}""")
+    assert r == 'ok', r
 
 
 def t_bilet_egipt(b, a):

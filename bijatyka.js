@@ -172,7 +172,7 @@ const pocM=[...Array(4)].map(()=>{const m=new THREE.Mesh(E.PG.kotlet[0],E.matF);
 const S={faza:'',t:0,r:1,czas:60,stop:0,wol:1,tr:0,poc:[],auto:false,pauza:false,kl:null};let J,X,riv='kurier',wybI=0,cz=0,rig={};
 const we={x:0,y:0,b:{}};
 function rigF(k){if(!rig[k]){const o={...DEF[k]};if(o.jas){o.gmat=skora.clone();o.gmat.color.set('#ffd9bb').multiplyScalar(1.25)}rig[k]=zbuduj(o);rig[k].root.visible=false;sc.add(rig[k].root)}return rig[k]}
-const nowyF=(k,x,d,ai)=>{const o=DEF[k],ng=save.bij.ng;const hp=ai?o.hp*(1+ng*.18):100+save.up.blacha*12+(save.tn.pas===2?8:0);return{k,o,rg:rigF(k),x,y:0,vx:0,vy:0,dir:d,hp,hpm:hp,en:30,st:'stoi',t:0,mv:null,ud:0,wg:0,blo:0,inv:0,wol:0,bufor:null,bt:0,ai,sila:ai?o.sila*(1+ng*.08):1+save.up.zar*.035+(save.tn.plomien===2?.06:0),v:ai?o.v:2.9,kom:0,spc:3,my:.6,cel:null,seria:0,jadl:0,rece:0}};
+const nowyF=(k,x,d,ai)=>{const o=DEF[k],ng=save.bij.ng;const hp=ai?o.hp*(1+ng*.18+(save.tr||0)*.2):100+save.up.blacha*12+(save.tn.pas===2?8:0)+(save.tn.rury===2?8:0);return{k,o,rg:rigF(k),x,y:0,vx:0,vy:0,dir:d,hp,hpm:hp,en:30,st:'stoi',t:0,mv:null,ud:0,wg:0,blo:0,inv:0,wol:0,bufor:null,bt:0,ai,sila:ai?o.sila*(1+ng*.08+(save.tr||0)*.1):1+save.up.zar*.035+(save.tn.plomien===2?.06:0),v:ai?o.v:2.9,kom:0,spc:3,my:.6,cel:null,seria:0,jadl:0,rece:0}};
 const mozna=f=>f.st==='stoi'||f.st==='idzie'||f.st==='blok';
 function stan(f,s){f.st=s;f.t=0;f.mv=null;f.ud=0}
 /* f.nuda rośnie, gdy ktoś klepie w kółko to samo: cios słabnie, a rywal uczy się go czytać */
@@ -272,7 +272,7 @@ function runda(n){const a=J?.rece||0,b=X?.rece||0,ea=n>1?J.en:30,eb=n>1?X.en:30;
 function start(k){riv=k;S.pauza=false;G.st='walka';ustawRywala(k);document.getElementById('menu').hidden=wyb.hidden=kon.hidden=true;hud.hidden=false;$('wNP').textContent=DEF[k].n+(save.bij.ng?' '+'★'.repeat(Math.min(3,save.bij.ng)):'');$('wKon').hidden=true;
  runda(1);gada(X,DEF[k].wej);if(k==='helmut')setTimeout(()=>mow('helmut',5),300);if(k==='tesciowa')setTimeout(()=>mow('mamusia',5),300);
  $('wO').innerHTML=save.bij.wyg<2?'<b>Strzałka w dół:</b> garda. <b>W górę:</b> skok.<br><b>Przód + Plaskacz:</b> z dyńki, przebija gardę.<br><b>Dół + Kop:</b> podcinka. <b>3x Plaskacz:</b> hak.':'';$('wO').hidden=false;clearTimeout(S.oh);S.oh=setTimeout(()=>$('wO').hidden=true,9000);muz()}
-function koniec(w){S.faza='koniec';G.st='walkaK';hud.hidden=true;const i=KOL.indexOf(riv),b=save.bij,mn=(1+.5*b.ng)*(1+(save.tn.spojler===2?.15:0)+(save.tn.kolpaki===2?.15:0)+(save.tn.lampki===2?.1:0));let pierw=false,kasa;
+function koniec(w){S.faza='koniec';G.st='walkaK';hud.hidden=true;const i=KOL.indexOf(riv),b=save.bij,mn=(1+.5*b.ng)*(1+(save.tr||0)*.5)*(1+(save.tn.spojler===2?.15:0)+(save.tn.kolpaki===2?.15:0)+(save.tn.lampki===2?.1:0));let pierw=false,kasa;
  if(w){pierw=i>=b.pok;kasa=Math.round((180+i*90)*(pierw?2:1)*mn);b.wyg++;if(pierw)b.pok=i+1}else kasa=40+i*10;
  const cale=w&&riv==='tesciowa'&&pierw;if(cale){b.ng++;b.pok=0}save.kasa+=kasa;zapisz();
  kon.hidden=false;$('wKi').src=w?'r/dumny.webp':riv==='tesciowa'?'r/tesciowa.webp':'r/grazyna.webp';$('wKh').textContent=cale?'Mistrz parkingu!':w?DEF[riv].n+' na prawym':'Skasowany';

@@ -21,6 +21,11 @@ i wchodzisz na http://localhost:8000. Edycję sylwestrową włączysz adresem z 
 - `vendor/` - three.js i czcionka, razem z licencjami
 - `narzedzia/numer.py` i `narzedzia/rap.py` - skrypty, które składają muzykę
 
+## Układ drogi i trudność
+
+- `uklad()` ustawia pasy (`L`), poszerzenie drogi (`P`) i lustro dla Anglii (`S = -1`). Nowe rzeczy na drodze licz od tych trzech
+- `TR` to poziomy trudności: `k` kasa, `d` twardość aut, `b` życie bossów, `v` prędkość. Od Harda twardość liczy się od siły wozu na starcie
+
 ## Jak zmieniamy
 
 1. Nowa rzecz = nowa gałąź, np. `miasto`.
