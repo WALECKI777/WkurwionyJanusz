@@ -1,0 +1,187 @@
+"""Testy gry w prawdziwej przeglądarce (ekran telefonu, dotyk).
+
+  pip install playwright && playwright install chromium
+  python testy/test.py            # wszystko
+  python testy/test.py zapis      # tylko testy z "zapis" w nazwie
+"""
+import http.server, os, pathlib, sys, threading, traceback
+from playwright.sync_api import sync_playwright
+
+REPO = pathlib.Path(__file__).resolve().parent.parent
+BLEDY = []
+
+
+class Cichy(http.server.SimpleHTTPRequestHandler):
+    def __init__(self, *a, **k):
+        super().__init__(*a, directory=str(REPO), **k)
+
+    def log_message(self, *a):
+        pass
+
+
+def otworz(b, adres, zapis=None, w=390, h=760):
+    ctx = b.new_context(viewport={'width': w, 'height': h}, has_touch=True, is_mobile=True)
+    if zapis:
+        ctx.add_init_script(f"if(!localStorage.getItem('janusz-lewy-pas'))localStorage.setItem('janusz-lewy-pas',{zapis!r})")
+    pg = ctx.new_page()
+    pg.set_default_timeout(90000)
+    pg.on('pageerror', lambda e: BLEDY.append('wyjątek: ' + str(e)[:300]))
+    pg.on('console', lambda m: BLEDY.append('konsola: ' + m.text[:300]) if m.type == 'error' else None)
+    pg.on('request', lambda r: None if r.url.startswith((adres, 'data:', 'blob:')) else BLEDY.append('zewnętrzny adres: ' + r.url[:200]))
+    pg.goto(adres)
+    pg.wait_for_function('window.__J', timeout=180000)
+    return pg
+
+
+def t_menu(b, a):
+    """Menu ma dwa tryby i nic nie wystaje poza ekran."""
+    for w, h in ((390, 760), (360, 640), (430, 930)):
+        pg = otworz(b, a, w=w, h=h)
+        assert 'Jazda' in pg.inner_text('#start') and 'Napierdalanka' in pg.inner_text('#startB')
+        for i in ('start', 'startB', 'zW', 'zT', 'zA', 'zB', 'garaz'):
+            q = pg.locator('#' + i).bounding_box()
+            assert q['x'] >= 0 and q['x'] + q['width'] <= w + 1 and q['y'] + q['height'] <= h + 1, f'#{i} wystaje na {w}x{h}: {q}'
+        pg.context.close()
+
+
+def t_jazda(b, a):
+    """Jazda startuje z przycisku, kończy się wynikiem i dopisuje kasę."""
+    pg = otworz(b, a)
+    pg.tap('#start', force=True)
+    pg.wait_for_function("__J.G.st==='gra'")
+    r = pg.evaluate("()=>{window.__stop=1;const J=__J;J.G.tx=0;let i=0;for(;i<60*600&&J.G.st==='gra';i++)J.tick(1/60);return [J.G.st,J.save.kasa,i/60|0]}")
+    assert r[0] != 'gra' and r[1] > 0, r
+
+
+def t_stary_zapis(b, a):
+    """Zapis z wersji 1 wczytuje się w całości."""
+    pg = otworz(b, a, '{"kasa":777,"rek":42,"lvl":6,"maxl":6,"runs":9,"up":{"zar":3,"palec":2,"blacha":1,"kur":1},"tn":{"tuba":2},"ar":{"was":2},"ak":["was"],"nr":6,"m":1,"g":1,"f":1}')
+    r = pg.evaluate("()=>{const s=__J.save;return [s.kasa,s.lvl,s.nr,s.up.zar,s.tn.tuba,s.ar.was,s.ak[0],s.kraj,s.nrE,s.bij.pok]}")
+    assert r == [777, 6, 6, 3, 2, 2, 'was', 'pl', 1, 0], r
+
+
+def t_zapis_kod(b, a):
+    """Kod zapisu przenosi postęp, zepsuty kod niczego nie psuje."""
+    pg = otworz(b, a)
+    pg.evaluate("()=>{const s=__J.save;s.kasa=4321;s.tn.plug=2;s.bil.eg=1;s.bij.pok=3}")
+    kod = pg.evaluate('__J.kod()')
+    for zly in ('', 'abc', kod[:-2], kod.replace('J', 'K', 2), kod + 'x'):
+        assert pg.evaluate('k=>__J.odkoduj(k)', zly) is None, zly[:40]
+    hak = pg.evaluate("""()=>{const t=btoa(JSON.stringify({kasa:1e99,lvl:'<b>',up:{zar:9999},tn:{nie:2},kraj:'eg',ak:['zle']})).replace(/=+$/,'');let h=7;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;return __J.odkoduj('JANUSZ-'+t+'-'+h.toString(36))}""")
+    assert hak['kasa'] <= 9999999 and hak['lvl'] == 1 and hak['up']['zar'] < 100 and hak['tn'] == {} and hak['kraj'] == 'pl' and hak['ak'] == [], hak
+    pg.evaluate('__J.save.kasa=1;__J.zakladka(3)')
+    pg.tap('[data-k=z]')
+    pg.fill('#zpT', kod[:50] + '\n ' + kod[50:])
+    pg.tap('#zpW')
+    assert pg.evaluate('__J.save.kasa') == 1, 'wczytało bez pytania'
+    pg.tap('#zpW')
+    assert pg.evaluate('[__J.save.kasa,__J.save.tn.plug,__J.save.bij.pok]') == [4321, 2, 3]
+    pg.reload()
+    pg.wait_for_function('window.__J')
+    assert pg.evaluate('__J.save.kasa') == 4321, 'nie zostało po odświeżeniu'
+
+
+def t_bilet_egipt(b, a):
+    """Bilet kosztuje 10 000 zł, bez kasy się nie kupi, a trzeci kraj jest zamknięty."""
+    pg = otworz(b, a)
+    pg.evaluate('__J.save.kasa=9999;__J.zakladka(3)')
+    pg.tap('[data-k=eg]')
+    assert pg.evaluate('[__J.save.kasa,__J.save.kraj]') == [9999, 'pl']
+    pg.evaluate('__J.save.kasa=30000;__J.zakladka(3)')
+    pg.tap('[data-k=eg]')
+    pg.tap('[data-k=x]')
+    assert pg.evaluate('[__J.save.kasa,__J.save.kraj]') == [20000, 'eg']
+    r = pg.evaluate("""()=>{window.__stop=1;const J=__J,G=J.G,a=new Set,bo=new Set;J.nowa();for(let i=0;i<60*220&&G.st==='gra';i++){G.zycie=5;G.moc=8;J.tick(1/60);for(const e of G.ents){if(e.k==='auto')a.add(e.m);if(e.k==='boss')bo.add(e.b)}}J.rysuj(.016);return [[...a],[...bo],G.st,J.save.nr,J.save.nrE]}""")
+    assert 'wielblad' in r[0] and 'tuktuk' in r[0], r
+    assert 'mirek' in r[1] and 'mumia' in r[1], r
+    assert r[3] == 1, 'Egipt ruszył licznik poziomów Polski'
+    pg.evaluate('__J.domenu();__J.zakladka(3)')
+    pg.tap('[data-k=pl]')
+    assert pg.evaluate('__J.save.kraj') == 'pl'
+
+
+def t_bijatyka_dotyk(b, a):
+    """Cała droga palcem: menu, wybór rywala, ciosy, pauza, powrót."""
+    pg = otworz(b, a)
+    pg.tap('#startB', force=True)
+    assert pg.is_visible('#wWyb') and pg.locator('#wLis button:disabled').count() == 4
+    pg.tap('#wGo', force=True)
+    pg.evaluate("()=>{window.__stop=1;const B=__J.BIJ;while(B.S.faza!=='walka')B.tick(1/60);B.stan().X.my=99}")
+    for guzik, stan in (('#wB1', 'j1'), ('#wB2', 'kop')):
+        pg.evaluate("()=>{const B=__J.BIJ,{J,X}=B.stan();J.x=-3;X.x=.5;for(let i=0;i<90;i++){X.my=99;B.tick(1/60)}}")
+        pg.tap(guzik, force=True)
+        r = pg.evaluate("()=>{const B=__J.BIJ;B.tick(1/60);B.tick(1/60);return B.stan().J.mv}")
+        assert r == stan, (guzik, r)
+    q = pg.locator('#wPad').bounding_box()
+    pg.evaluate("()=>{const B=__J.BIJ;for(let i=0;i<60;i++){B.stan().X.my=99;B.tick(1/60)}}")
+    pg.mouse.move(q['x'] + q['width'] * .9, q['y'] + q['height'] / 2)
+    pg.mouse.down()
+    r = pg.evaluate("()=>{const B=__J.BIJ,x=B.stan().J.x;for(let i=0;i<20;i++){B.stan().X.my=99;B.tick(1/60)}return B.stan().J.x-x}")
+    pg.mouse.up()
+    assert r > .3, f'nie idzie: {r}'
+    for i in ('wPad', 'wB1', 'wB2', 'wB3', 'wX'):
+        k = pg.locator('#' + i).bounding_box()
+        assert k['x'] >= 0 and k['x'] + k['width'] <= 390 and k['y'] + k['height'] <= 760, i
+    pg.tap('#wX')
+    assert pg.evaluate('__J.BIJ.S.pauza') and pg.is_visible('#wKon')
+    pg.tap('#wKd', force=True)
+    assert not pg.evaluate('__J.BIJ.S.pauza')
+    pg.tap('#wX')
+    pg.tap('#wKm')
+    assert pg.is_visible('#menu') and pg.evaluate('__J.G.st') == 'menu'
+
+
+def t_dlugie_z_oczu(b, a):
+    """Długie trafiają z daleka, skok je przeskakuje, garda osłabia."""
+    pg = otworz(b, a)
+    r = pg.evaluate("""()=>{window.__stop=1;const B=__J.BIJ,w=[];for(const t of['stoi','blok','skok']){B.start('kurier');B.S.faza='walka';B.S.auto=false;B.S.manekin=true;const{J,X}=B.stan();J.en=50;J.x=-1.5;X.x=1.5;B.guzik('D');const h=X.hp;
+      for(let i=0;i<75;i++){X.cel={x:0,b:t==='blok'?9:0};if(t==='skok'){X.y=1.6;X.vy=0;X.st='skok'}B.tick(1/60)}w.push(+(h-X.hp).toFixed(1))}return w}""")
+    assert r[0] > 10 and 0 < r[1] < r[0] * .5 and r[2] == 0, r
+
+
+def t_bijatyka_balans(b, a):
+    """Każdą walkę da się skończyć, drabinka rośnie, klepanie jednego przycisku nie wystarcza na Zdzicha."""
+    pg = otworz(b, a)
+    w = pg.evaluate("""()=>{window.__stop=1;const B=__J.BIJ,o={};for(const k of B.KOL){let w=0;for(let i=0;i<30;i++){__J.save.bij={pok:4,ng:0,wyg:0};Object.assign(__J.save.up,{zar:0,blacha:0});B.start(k);B.S.auto=true;let q=0;while(B.S.faza!=='koniec'){B.tick(1/60);if(q++>30000)return 'zawieszona walka: '+k}if(B.stan().J.rece>1)w++}o[k]=w}return o}""")
+    print('   wygrane bota na 30:', w)
+    assert isinstance(w, dict), w
+    assert w['kurier'] >= 20 and w['tesciowa'] <= 15 and w['tesciowa'] < w['straznik'], w
+
+
+def t_bijatyka_nagroda(b, a):
+    """Wygrana odblokowuje następnego, kasa jest wspólna z garażem."""
+    pg = otworz(b, a)
+    r = pg.evaluate("""()=>{window.__stop=1;const B=__J.BIJ,o=[];for(const k of B.KOL){B.start(k);let q=0;while(B.S.faza!=='koniec'&&q++<9000){B.stan().J.hp=100;const X=B.stan().X;X.hp=Math.min(X.hp,3);B.S.auto=true;B.tick(1/60)}o.push([__J.save.bij.pok,__J.save.bij.ng,__J.save.kasa])}return o}""")
+    assert [x[0] for x in r] == [1, 2, 3, 4, 0] and r[-1][1] == 1, r
+    assert all(x[2] < y[2] for x, y in zip(r, r[1:])), r
+    assert pg.evaluate("JSON.parse(localStorage.getItem('janusz-lewy-pas')).kasa") == r[-1][2]
+
+
+def main():
+    srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Cichy)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    adres = f'http://127.0.0.1:{srv.server_port}/'
+    filtr = sys.argv[1] if len(sys.argv) > 1 else ''
+    zle = 0
+    with sync_playwright() as p:
+        opcje = {'args': ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required']}
+        if os.environ.get('CHROME'):
+            opcje['executable_path'] = os.environ['CHROME']
+        for n, f in [(n, f) for n, f in globals().items() if n.startswith('t_') and filtr in n]:
+            b = p.chromium.launch(**opcje)
+            BLEDY.clear()
+            try:
+                f(b, adres)
+                assert not BLEDY, BLEDY[:3]
+                print('OK  ', n[2:], '-', f.__doc__, flush=True)
+            except Exception:
+                zle += 1
+                print('ŹLE ', n[2:], '-', f.__doc__, flush=True)
+                traceback.print_exc()
+            b.close()
+    print('Wszystko przeszło.' if not zle else f'Nie przeszło: {zle}')
+    sys.exit(1 if zle else 0)
+
+
+if __name__ == '__main__':
+    main()
