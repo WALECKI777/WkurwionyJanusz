@@ -82,15 +82,15 @@ def t_zapis_kod(b, a):
 
 
 def t_bilet_egipt(b, a):
-    """Bilet kosztuje 10 000 zł, bez kasy się nie kupi, a trzeci kraj jest zamknięty."""
+    """Bilet kosztuje 5000 zł, bez kasy się nie kupi, a trzeci kraj jest zamknięty."""
     pg = otworz(b, a)
-    pg.evaluate('__J.save.kasa=9999;__J.zakladka(3)')
+    pg.evaluate('__J.save.kasa=4999;__J.zakladka(3)')
     pg.tap('[data-k=eg]')
-    assert pg.evaluate('[__J.save.kasa,__J.save.kraj]') == [9999, 'pl']
+    assert pg.evaluate('[__J.save.kasa,__J.save.kraj]') == [4999, 'pl']
     pg.evaluate('__J.save.kasa=30000;__J.zakladka(3)')
     pg.tap('[data-k=eg]')
     pg.tap('[data-k=x]')
-    assert pg.evaluate('[__J.save.kasa,__J.save.kraj]') == [20000, 'eg']
+    assert pg.evaluate('[__J.save.kasa,__J.save.kraj]') == [25000, 'eg']
     r = pg.evaluate("""()=>{window.__stop=1;const J=__J,G=J.G,a=new Set,bo=new Set;J.nowa();for(let i=0;i<60*220&&G.st==='gra';i++){G.zycie=5;G.moc=8;J.tick(1/60);for(const e of G.ents){if(e.k==='auto')a.add(e.m);if(e.k==='boss')bo.add(e.b)}}J.rysuj(.016);return [[...a],[...bo],G.st,J.save.nr,J.save.nrE]}""")
     assert 'wielblad' in r[0] and 'tuktuk' in r[0], r
     assert 'mirek' in r[1] and 'mumia' in r[1], r
@@ -137,6 +137,14 @@ def t_dlugie_z_oczu(b, a):
     r = pg.evaluate("""()=>{window.__stop=1;const B=__J.BIJ,w=[];for(const t of['stoi','blok','skok']){B.start('kurier');B.S.faza='walka';B.S.auto=false;B.S.manekin=true;const{J,X}=B.stan();J.en=50;J.x=-1.5;X.x=1.5;B.guzik('D');const h=X.hp;
       for(let i=0;i<75;i++){X.cel={x:0,b:t==='blok'?9:0};if(t==='skok'){X.y=1.6;X.vy=0;X.st='skok'}B.tick(1/60)}w.push(+(h-X.hp).toFixed(1))}return w}""")
     assert r[0] > 10 and 0 < r[1] < r[0] * .5 and r[2] == 0, r
+
+
+def t_silowanie(b, a):
+    """Gdy obaj świecą z oczu, zaczyna się siłowanie i da się je wygrać klikaniem."""
+    pg = otworz(b, a)
+    r = pg.evaluate("""()=>{window.__stop=1;const B=__J.BIJ;B.start('helmut');B.S.faza='walka';B.S.auto=false;B.S.manekin=true;const{J,X}=B.stan();J.en=X.en=50;J.x=-1.6;X.x=1.6;B.guzik('D');for(let i=0;i<12;i++)B.tick(1/60);X.st='dlugie';X.t=0;X.pal=0;X.pali=false;
+      const h=X.hp;let bylo=false;for(let i=0;i<400;i++){B.tick(1/60);if(B.S.kl){bylo=true;if(i%8===0)B.guzik('D')}else if(bylo)break}return [bylo,h-X.hp,J.hp]}""")
+    assert r[0] and r[1] > 10 and r[2] >= 100, r
 
 
 def t_bijatyka_balans(b, a):

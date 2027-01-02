@@ -240,7 +240,8 @@ function fiz(f,o,dt){
   if(f.t>=m.d)stan(f,'stoi')}
  else if(f.st==='dlugie'){f.vx*=Math.exp(-10*dt);const a=f.t>.36&&f.t<(f.mega?1.35:1.0);f.pali=a;
   if(a&&!S.kl){if(!f.pal){f.pal=1;f.tik=0;Z.blask();trzes(.3)}S.poc=S.poc.filter(p=>p.f===f||(iskry(p.x,p.y,10,[1,.7,.2]),false));
-   if(o.st==='dlugie'&&o.pali){S.kl={p:.5,t:0,x:0};$('wS').hidden=false;napis('Siłowanie!',1)}
+   if(o.st==='dlugie'){o.pal=1;o.pali=true; // drugi dopiero ładuje? i tak się siłują
+   S.kl={p:.5,t:0,x:0};$('wS').hidden=false;napis('Siłowanie!',1)}
    else if((f.tik-=dt)<=0&&(o.x-f.x)*f.dir>0){f.tik=.16;if(o.y<.95)oberwij(f,o,{dm:f.mega?6.2:4.2,s:.3,kb:f.mega?3.4:2.2,up:f.mega&&f.t>1.1?6.5:0})}}
   if(f.t>(f.mega?1.6:1.25)&&!S.kl){f.pali=false;stan(f,'stoi')}}
  else if(f.st==='rzut'){f.vx=0;if(f.t>.3&&!f.ud){f.ud=1;rzuc(f,f.rz);if(f.rz==='kotlet'&&save.bij.ng)setTimeout(()=>S.faza==='walka'&&rzuc(f,'kotlet'),260);szum(.2,700,.3,{f2:2000})}if(f.t>.55)stan(f,'stoi')}
