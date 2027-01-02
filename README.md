@@ -26,6 +26,13 @@ i wchodzisz na http://localhost:8000. Edycję sylwestrową włączysz adresem z 
 - `uklad()` ustawia pasy (`L`), poszerzenie drogi (`P`) i lustro dla Anglii (`S = -1`). Nowe rzeczy na drodze licz od tych trzech
 - `TR` to poziomy trudności: `k` kasa, `d` twardość aut, `b` życie bossów, `v` prędkość. Od Harda twardość liczy się od siły wozu na starcie
 
+## Ściana chwały (ranking)
+
+- Baza: darmowy Supabase, całość w `baza/ranking.sql` (SQL Editor, wklej, Run)
+- W `index.html` stała `RKC`: adres projektu i klucz **publishable**. Ten klucz jest jawny i tak ma być. Klucza `secret` / `service_role` ani hasła do bazy nigdy nie wrzucaj do repo
+- Puste `RKC` = gra działa bez rankingu
+- Ktoś nabroił: w tabeli `gracze` ustaw `ban` na `true`. Zakazane słowa w nickach: tabela `zakazane`
+
 ## Jak zmieniamy
 
 1. Nowa rzecz = nowa gałąź, np. `miasto`.
