@@ -214,8 +214,11 @@ def t_sciana_chwaly(b, a):
     pg.tap('#nikD', force=True)
     pg.wait_for_function('document.getElementById("nik").hidden')
     assert len(zap[-1][1]['p_klucz']) == 32 and pg.evaluate('__J.save.nick') == 'Wąsaty'
-    pg.tap('#startK', force=True)
-    pg.wait_for_function("__J.G.st==='gra'")
+    pg.evaluate("()=>{window.__stop=1;const J=__J,G=J.G;J.nowa();for(let i=0;i<60*400&&G.st==='gra';i++){G.zycie=Math.min(G.zycie,1);J.tick(1/60)}}")
+    assert 'Bez końca' in pg.inner_text('#wA') and not any(x[0] == 'rk_start' for x in zap), 'zwykła jazda nie mówi, co się liczy na ścianę'
+    pg.screenshot(path='/tmp/w1.png')
+    pg.tap('#wA', force=True)
+    pg.wait_for_function("__J.G.st==='gra'&&__J.G.bk")
     pg.evaluate("()=>{window.__stop=1;const J=__J,G=J.G;for(let i=0;i<60*400&&G.st==='gra';i++){G.zycie=Math.min(G.zycie,1);J.tick(1/60)}}")
     pg.wait_for_function('document.getElementById("wA").textContent.includes("Miejsce 2")')
     assert [x[0] for x in zap[-2:]] == ['rk_start', 'rk_koniec'] and zap[-1][1]['p_km'] > 0
