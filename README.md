@@ -17,9 +17,9 @@ i wchodzisz na http://localhost:8000. Edycję sylwestrową włączysz adresem z 
 - `bijatyka.js` - cała Napierdalanka: postacie, ciosy, rywale
 - `testy/test.py` - testy w prawdziwej przeglądarce, GitHub odpala je sam przy każdej zmianie
 - `modele.json` - modele aut i postaci
-- `g/` - głosy, `r/` - ryje, `m_*.mp3` - muzyka w czterech warstwach (150 BPM, równe pętle)
+- `g/` - głosy, `r/` - ryje, muzyka: `techno.mp3` (jeden numer), `rap_*.mp3` i `m_*.mp3` (po cztery warstwy); wszystko 150 BPM, równe pętle
 - `vendor/` - three.js i czcionka, razem z licencjami
-- `narzedzia/numer.py` - skrypt, który składa muzykę
+- `narzedzia/numer.py` i `narzedzia/rap.py` - skrypty, które składają muzykę
 
 ## Jak zmieniamy
 

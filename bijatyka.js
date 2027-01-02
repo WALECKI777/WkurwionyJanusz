@@ -56,7 +56,7 @@ const hud=mk(`<div id="wHud"><div class="wP l"><b>Janusz</b><div class="wZ"><i><
 <div id="wPad" aria-label="Sterowanie"><svg viewBox="0 0 164 164"><g fill="#fff"><path d="M82 14l20 26H62z"/><path d="M82 150l20-26H62z"/><path d="M14 82l26-20v40z"/><path d="M150 82l-26-20v40z"/></g></svg></div>
 <button id="wB1" class="wB">Plaskacz</button><button id="wB2" class="wB">Kop</button><button id="wB3" class="wB">Długie</button></div>`);
 const wyb=mk(`<div id="wWyb"><h2>Napierdalanka</h2><div id="wKar"><b id="wKn"></b><p id="wKo"></p><div id="wLis"></div><button id="wGo" class="start">Napierdalamy!<small id="wGs"></small></button></div><button id="wBk" class="drugi" style="pointer-events:auto">Do menu</button></div>`);
-const kon=mk(`<div id="wKon"><div class="znak"><img id="wKi" alt=""><h2 id="wKh"></h2><p id="wKp"></p><button id="wKd" class="start"></button><button id="wKm" class="drugi">Do menu</button></div></div>`);
+const kon=mk(`<div id="wKon"><div class="znak"><img id="wKi" alt=""><h2 id="wKh"></h2><p id="wKp"></p><button id="wKd" class="start"></button><button class="radio drugi">Radio</button><button id="wKm" class="drugi">Do menu</button></div></div>`);
 const $=i=>document.getElementById(i),pasy=[...hud.querySelectorAll('.wP')].map(p=>{const z=p.querySelectorAll('.wZ i');return{tyl:z[0],hp:z[1],e:p.querySelector('.wE'),ei:p.querySelector('.wE i'),r:p.querySelectorAll('.wR span')}});
 
 /* ---------- postacie z kawałków ---------- */

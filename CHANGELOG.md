@@ -1,5 +1,10 @@
 # Co nowego
 
+## 2.1 (2 stycznia 2027)
+
+- Radio z trzema stacjami: Techno (pierwszy numer), Rap (Janusz nawija) i Banger. Przełączasz w menu i w pauzie
+- Poprawka: na iPhonie dźwięk wraca po wyjściu z przeglądarki i powrocie
+
 ## 2.0 (2 stycznia 2027)
 
 - Dwa tryby w menu: Jazda i Napierdalanka
