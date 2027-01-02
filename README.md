@@ -1,6 +1,6 @@
 # Wkurwiony Janusz: Lewy Pas
 
-Gra 3D na telefon. Przesuwasz palcem, długie walą same, wszyscy na prawy.
+Gra 3D na telefon, dwa tryby. **Jazda**: przesuwasz palcem, długie walą same, wszyscy na prawy. **Napierdalanka**: bijatyka 1 na 1 na parkingu, Janusz strzela długimi z oczu.
 Dla dorosłych uszu. Uwaga, migające światła.
 
 ## Jak odpalić u siebie
@@ -14,6 +14,8 @@ i wchodzisz na http://localhost:8000. Edycję sylwestrową włączysz adresem z 
 ## Co gdzie leży
 
 - `index.html` - cała gra: wygląd, zasady, bossowie, grafika 3D
+- `bijatyka.js` - cała Napierdalanka: postacie, ciosy, rywale
+- `testy/test.py` - testy w prawdziwej przeglądarce, GitHub odpala je sam przy każdej zmianie
 - `modele.json` - modele aut i postaci
 - `g/` - głosy, `r/` - ryje, `m_*.mp3` - muzyka w czterech warstwach (150 BPM, równe pętle)
 - `vendor/` - three.js i czcionka, razem z licencjami
@@ -22,11 +24,24 @@ i wchodzisz na http://localhost:8000. Edycję sylwestrową włączysz adresem z 
 ## Jak zmieniamy
 
 1. Nowa rzecz = nowa gałąź, np. `miasto`.
-2. Sprawdzasz na telefonie.
-3. Pull request do `main`. To, co jest w `main`, widzą gracze.
+2. `python testy/test.py` i sprawdzenie na telefonie.
+3. Pull request do `main`. Testy muszą być zielone. To, co jest w `main`, widzą gracze.
+4. Nowa wersja: numer w `index.html` (`#wer` i `bijatyka.js?v=`), wpis w `CHANGELOG.md`, potem Releases na GitHubie.
+
+Coś się wysypało? Na GitHubie otwierasz ostatni pull request i klikasz Revert.
 
 Nie zmieniaj klucza zapisu `janusz-lewy-pas` ani id ulepszeń, bo gracze stracą kasę i artefakty.
 
 ## Podziękowania i licencje
 
 three.js (MIT), Barlow Condensed (OFL). Głosy wygenerowało AI (Supertonic 3). Marki w grze są zmyślone.
+
+## Sterowanie w Napierdalance
+
+| Co | Telefon | Komputer |
+|---|---|---|
+| Chodzenie, skok, garda | strzałki po lewej | strzałki albo WASD |
+| Plaskacz, 3x = hak | Plaskacz | J |
+| Z dyńki, przebija gardę | przód + Plaskacz | przód + J |
+| Kop, z dołem podcinka | Kop | K |
+| Długie z oczu | Długie | L albo spacja |
