@@ -227,6 +227,13 @@ def t_sciana_chwaly(b, a):
     assert pg.locator('#scL img').count() == 0 and 'miejsce 2 z 2' in pg.inner_text('#scJ')
     q = pg.locator('#scZ').bounding_box()
     assert q['y'] + q['height'] <= 760
+    pg.evaluate("()=>{const J=__J,G=J.G;document.getElementById('scn').hidden=true;J.nowa(true);for(let i=0;i<60*12;i++){G.zycie=3;J.tick(1/60)}}")
+    ile, kasa = len(zap), pg.evaluate('__J.save.kasa')
+    pg.tap('#pauza', force=True)
+    pg.tap('#pzM', force=True)
+    pg.wait_for_function('!document.getElementById("wynik").hidden&&document.getElementById("wA").textContent.includes("Miejsce 2")')
+    assert zap[-1][0] == 'rk_koniec' and zap[-1][1]['p_km'] > 0 and len(zap) > ile and pg.evaluate('__J.save.kasa+__J.G.kasa*0') >= kasa, 'zjazd z pauzy gubi wynik'
+    pg.evaluate('__J.RK.otworz(0)')
     stan['pada'] = True
     pg.tap('#scP button:nth-child(2)')
     pg.wait_for_function('document.getElementById("scL").textContent.includes("połączenia")')
