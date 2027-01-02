@@ -1,5 +1,13 @@
 # Co nowego
 
+## 3.0 (2 stycznia 2027)
+
+- Poziomy trudności. Hard (po kupieniu całego Warsztatu i tuningu): 5 pasów, więcej aut, trzy TIR-y, 2x kasa. Pokurwiony Janusz (po trzech wygranych na Hardzie): auta pod prąd, zawsze dwóch bossów, dzwon za dwa życia, 4x kasa
+- Anglia za 20 000 zł: ruch po złej stronie, deszcz, taryfy, piętrusy, Sir Nigel i Gwardzista, +100% kasy
+- Szperacz z wojska i Jupitery z boiska: dwa nowe przyciski w jeździe
+- Tuning: orurowanie, trumna na dachu, kula z dyskoteki, lodówka turystyczna
+- Artefakty: termos, gaśnica, magnes, zdrapka, antyradar, lupa. Czwarta gwiazdka tylko z Harda, piąta tylko z Pokurwionego
+
 ## 2.3 (2 stycznia 2027)
 
 - Kody na kasę: zakładka Bilety, kafelek Zapis i kody. Każdy działa raz
