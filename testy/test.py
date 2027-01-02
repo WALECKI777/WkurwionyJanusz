@@ -81,6 +81,29 @@ def t_zapis_kod(b, a):
     assert pg.evaluate('__J.save.kasa') == 4321, 'nie zostało po odświeżeniu'
 
 
+def t_kody_na_kase(b, a):
+    """Kod na kasę działa raz, kod na wszystko odblokowuje komplet, a zły kod niczego nie daje."""
+    pg = otworz(b, a)
+    pg.evaluate("()=>{__J.KODY[__J.skrot('PROBNYLOS')]=1500;__J.KODY[__J.skrot('PROBNYKOMPLET')]='all';__J.zakladka(3)}")
+    pg.tap('[data-k=z]')
+
+    def wpisz(t):
+        pg.fill('#zpT', t)
+        pg.tap('#zpW')
+        return pg.inner_text('#zpI'), pg.evaluate('__J.save.kasa')
+    assert wpisz('NIEMATAKIEGO')[1] == 0 and wpisz('constructor')[1] == 0
+    assert wpisz(' próbny łoś ')[1] == 1500
+    assert wpisz('PROBNYLOS')[1] == 1500, 'kod zadziałał dwa razy'
+    assert wpisz('probny komplet')[1] == 99999
+    r = pg.evaluate("()=>{const s=__J.save,o=__J.odkoduj(__J.kod());return [s.up,Object.values(s.tn).every(v=>v===2),Object.values(s.ar).every(v=>v===3),s.ak.length,s.bil.eg,s.bij.pok,o&&o.kasa]}")
+    assert r[0] == {'zar': 10, 'palec': 8, 'blacha': 2, 'kur': 6} and r[1:] == [True, True, 3, 1, 4, 99999], r
+    pg.tap('#zpZ')
+    pg.tap('#start', force=True)
+    pg.wait_for_function("__J.G.st==='gra'")
+    r = pg.evaluate("()=>{window.__stop=1;for(let i=0;i<900;i++)__J.tick(1/60);__J.rysuj(.016);return __J.G.t}")
+    assert r > 10
+
+
 def t_bilet_egipt(b, a):
     """Bilet kosztuje 5000 zł, bez kasy się nie kupi, a trzeci kraj jest zamknięty."""
     pg = otworz(b, a)
