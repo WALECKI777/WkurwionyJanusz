@@ -1,5 +1,9 @@
 # Co nowego
 
+## 3.3.2 (2 stycznia 2027)
+
+- Poprawka: zjazd z pauzy w trybie Bez końca zapisuje kilometry i kasę, wcześniej przepadały
+
 ## 3.3.1 (2 stycznia 2027)
 
 - Ściana chwały mówi wprost, że liczą się przejazdy Bez końca
