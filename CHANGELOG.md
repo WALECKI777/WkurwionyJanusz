@@ -1,5 +1,10 @@
 # Co nowego
 
+## 3.3.1 (2 stycznia 2027)
+
+- Ściana chwały mówi wprost, że liczą się przejazdy Bez końca
+- Po zwykłej jeździe jest przycisk prosto do trybu na ścianę
+
 ## 3.3 (2 stycznia 2027)
 
 - Ściana chwały Janusza działa: przy wejściu wpisujesz nick

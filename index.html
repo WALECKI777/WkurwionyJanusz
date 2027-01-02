@@ -173,7 +173,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 @media(max-height:720px){#menu h1{font-size:min(44px,10.6vw)}#menu h1 span{display:inline}#menu h1 span+span:before{content:' '}#menu h1 .s{display:none}#tryby2{margin-top:10px}#tryby2 button{height:42px}#scL{height:34vh}#ust{margin-top:8px}#trud{margin-top:7px}#trud button{height:40px}#tryby .start{padding:9px 4px 10px}#garaz button{min-height:58px;padding:4px 9px}#tuning{grid-template-rows:repeat(2,minmax(58px,auto))}}
 #wA.sc{grid-template-columns:1fr;cursor:pointer}
 </style>
-<div id="menu" class="ui"><span id="wer">v3.3</span>
+<div id="menu" class="ui"><span id="wer">v3.3.1</span>
   <h1><span>Wkurwiony</span><span>Janusz</span><span class="s znak">Lewy pas ↑</span></h1>
   <div id="ust"><button class="radio" aria-label="Zmień stację">Radio: Techno</button><button id="oG" aria-pressed="true">Głosy</button><button id="oF" aria-pressed="true">Mocne miganie</button></div>
   <div class="sp"></div>
@@ -643,7 +643,7 @@ function koniec(){
  $('wH').textContent=w?'Janusz w domu':'Skasowany';
  $('wP').textContent=w?(G.enc.length>1&&G.plan[1].includes('+')?'Zrobił się młyn, a lewy pas dalej Twój.':ost.w):wB?BS[wB.b].p:`Do domu zostało ${Math.ceil((1-pr)*48)} ${G.an?'mil, cokolwiek to jest':'km'}. Grażyna: „Do roboty!”`;if(odbl)$('wP').textContent='Trzy razy Hard. Odblokowałeś poziom Pokurwiony Janusz!';
  $('wL').innerHTML=`<dt>Pogonieni na prawy${rec?' (rekord!)':''}</dt><dd>${G.pog}</dd><dt>Najdłuższa seria</dt><dd>${G.maxc}</dd><dt>Zebrane</dt><dd>${G.kasa} zł</dd>${w?`<dt>Za dojazd i całe zderzaki</dt><dd>${bon} zł</dd>`:''}<dt class="suma">W kieszeni</dt><dd class="suma">${save.kasa} zł</dd>`;
- {const q=w?artefakt():0,x=$('wA');x.hidden=!w;x.className='';x.onclick=null;if(w){$('wL').querySelector('dd.suma').textContent=save.kasa+' zł';x.innerHTML=q?`${ico(q.a)}<span>${q.l===1?'Nowy artefakt':'Artefakt ulepszony'} ${'★'.repeat(q.l)}</span><b>${q.a.n}</b><span>${q.a.d(q.a.w[q.l-1])}</span>`:'<b>+300 zł</b><span>Masz już wszystkie graty.</span>'}}
+ {const q=w?artefakt():0,x=$('wA');x.hidden=!w;x.className='';x.onclick=null;if(w){$('wL').querySelector('dd.suma').textContent=save.kasa+' zł';x.innerHTML=q?`${ico(q.a)}<span>${q.l===1?'Nowy artefakt':'Artefakt ulepszony'} ${'★'.repeat(q.l)}</span><b>${q.a.n}</b><span>${q.a.d(q.a.w[q.l-1])}</span>`:'<b>+300 zł</b><span>Masz już wszystkie graty.</span>'}else if(RK.jest){x.hidden=false;x.className='sc';x.innerHTML='<b>Chcesz na Ścianę chwały?</b><span>Tam liczy się tylko jazda Bez końca. Dotknij i jedź.</span>';x.onclick=()=>{audioStart();nowa(true)}}}
  $('wD').textContent=w?`Dalej: ${nazwa(plan(save[etK()])[1])}`:'Jeszcze raz, kurwa';if(!w&&!wB)mow('g_robota',7);muz()}
 /* ---------- Ściana chwały Janusza: ranking w Supabase, sama baza jest w baza/ranking.sql.
    Klucz "publishable" jest jawny z założenia: pozwala tylko wołać funkcje rk_*, tabel nie widać */
@@ -662,8 +662,8 @@ const RK={jest:!!RKC.url,bieg:null,tr:0,zaw:false,nr:0,
  otworz(t){RK.tr=t??save.tr;$('scn').hidden=false;RK.rysuj()},
  async rysuj(){const nr=++RK.nr,l=$('scL'),pus=t=>{l.textContent='';const q=document.createElement('li');q.className='pus';q.textContent=t;l.append(q)};$('scP').innerHTML=TR.map((t,i)=>`<button data-t="${i}" aria-pressed="${i===RK.tr}">${['Normalny','Hard','Pokurwiony'][i]}</button>`).join('');for(const b of $('scO').children)b.setAttribute('aria-pressed',!!+b.dataset.z===RK.zaw);$('scN').textContent=save.nick?'Zmień nick':'Wpisz nick';$('scJ').textContent='';pus('Skrobię po ścianie…');
   let o;try{o=await rk('rk_top',{p_tr:RK.tr,p_zawsze:RK.zaw,p_klucz:save.klucz||null})}catch{if(nr===RK.nr)pus('Nie ma połączenia ze ścianą.');return}if(nr!==RK.nr)return;
-  if(!o.top.length)pus('Pusto. Pierwszy bierze wszystko.');else{l.textContent='';for(const w of o.top){const q=document.createElement('li'),b=document.createElement('b'),n=document.createElement('span'),e=document.createElement('em'),m=document.createElement('small');q.className=(w.m<4?'m'+w.m:'')+(w.ja?' ja':'');b.textContent=w.m;n.textContent=w.n;e.textContent=dkm(w.km);m.textContent=w.p+' pogonionych';e.append(m);q.append(b,n,e);l.append(q)}}
-  $('scJ').textContent=o.ja?`Ty: miejsce ${o.ja.m} z ${o.ilu}, ${dkm(o.ja.km)}`:o.ilu?`Na ścianie: ${o.ilu}`:''}};
+  if(!o.top.length)pus('Pusto. Jedź w trybie Bez końca, a jak padniesz, wynik wskoczy tutaj.');else{l.textContent='';for(const w of o.top){const q=document.createElement('li'),b=document.createElement('b'),n=document.createElement('span'),e=document.createElement('em'),m=document.createElement('small');q.className=(w.m<4?'m'+w.m:'')+(w.ja?' ja':'');b.textContent=w.m;n.textContent=w.n;e.textContent=dkm(w.km);m.textContent=w.p+' pogonionych';e.append(m);q.append(b,n,e);l.append(q)}}
+  $('scJ').textContent=!o.ja&&o.ilu?`Ciebie tu nie ma. Liczą się tylko przejazdy Bez końca.`:o.ja?`Ty: miejsce ${o.ja.m} z ${o.ilu}, ${dkm(o.ja.km)}`:''}};
 $('nikD').onclick=()=>RK.nick();$('nikT').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')RK.nick()};$('nikB').onclick=()=>{$('nik').hidden=true};
 $('bSc').onclick=()=>{audioStart();RK.otworz()};$('scZ').onclick=()=>$('scn').hidden=true;$('scN').onclick=()=>RK.pytaj();$('scG').onclick=()=>{audioStart();$('scn').hidden=true;if(RK.tr<=save.tro&&RK.tr!==save.tr){save.tr=RK.tr;zapisz()}nowa(true)};
 $('scP').onclick=e=>{const b=e.target.closest('button');if(b){RK.tr=+b.dataset.t;RK.rysuj()}};$('scO').onclick=e=>{const b=e.target.closest('button');if(b){RK.zaw=!!+b.dataset.z;RK.rysuj()}};
@@ -702,7 +702,7 @@ function menu(){
  if(!save.tro&&komplet()){save.tro=1;zapisz()}
  $('trud').innerHTML=TR.map((t,i)=>`<button role="radio" data-i="${i}" aria-checked="${save.tr===i}" class="${i>save.tro?'zam':''}">${t.n}${i?` x${t.k}`:''}</button>`).join('');
  radio();for(const[i,k]of[['oG','g'],['oF','f']])$(i).setAttribute('aria-pressed',!!save[k]);
- if(gotowe){$('start').disabled=false;$('startB').disabled=!BIJ;$('startB').innerHTML=`Napierdalanka<small>${BIJ?'Teraz: '+BIJ.nast():'…'}</small>`;$('startK').disabled=false;$('startKs').textContent=save.bkr[save.tr]?'rekord '+dkm(save.bkr[save.tr]):'ile dojedziesz?';$('bSc').hidden=!RK.jest;$('bScs').textContent=save.nick||'Janusza';$('start').innerHTML=`Jazda!<small>${({eg:'Egipt',an:'Anglia'})[save.kraj]||(save.tr?'Polska':'Poziom '+save.lvl)}: ${nazwa(plan(save[etK()])[1])}${save.rek?'<br>Rekord: '+save.rek:''}</small>`}}
+ if(gotowe){$('start').disabled=false;$('startB').disabled=!BIJ;$('startB').innerHTML=`Napierdalanka<small>${BIJ?'Teraz: '+BIJ.nast():'…'}</small>`;$('startK').disabled=false;$('startKs').textContent=save.bkr[save.tr]?'rekord '+dkm(save.bkr[save.tr]):(RK.jest?'na Ścianę chwały':'ile dojedziesz?');$('bSc').hidden=!RK.jest;$('bScs').textContent=save.nick||'Janusza';$('start').innerHTML=`Jazda!<small>${({eg:'Egipt',an:'Anglia'})[save.kraj]||(save.tr?'Polska':'Poziom '+save.lvl)}: ${nazwa(plan(save[etK()])[1])}${save.rek?'<br>Rekord: '+save.rek:''}</small>`}}
 for(const[i,k]of[['zW',0],['zT',1],['zA',2],['zB',3]])$(i).onclick=()=>{zakl=k;menu();$('tuning').scrollLeft=0};
 let trT;$('trud').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,w=$('trI');clearTimeout(trT);w.hidden=true;audioStart();
  if(i>save.tro){w.textContent=i===1||!save.tro?'Hard: kup cały Warsztat i cały Wiejski tuning':`Pokurwiony: wygraj 3 razy na Hardzie (masz ${Math.min(3,save.hL)})`;w.hidden=false;trT=setTimeout(()=>w.hidden=true,4000);return}
@@ -1107,7 +1107,7 @@ async function start(){
  swiat(pory());
  /* rozgrzewka shaderów, żeby pierwszy TIR i kurwica nie przycięły */
  const ukr=[...tir,f16E,samE,...Object.values(BM),...Object.values(TG),ne,rakM[0],basP,sli,parM,kapM[0],pies,...cele.slice(0,1),...brk.slice(0,1),...bec.slice(0,1),kol,poc[0]].map(o=>[o,o.visible]);ukr.forEach(([o])=>o.visible=true);rdr.compile(sc,cam);ukr.forEach(([o,x])=>o.visible=x);
- try{const m=await import('./bijatyka.js?v=3.3');BIJ=m.default({THREE,geo,scal,box,cyl,cvs,F,mat,matF,skora,lak,rdr,sc,A,Z,ton,szum,mow,muz,save,zapisz,BM,G,ludz,tab,PG,audioStart,domenu});BIJ.rozgrzej()}catch(e){console.error(e)}
+ try{const m=await import('./bijatyka.js?v=3.3.1');BIJ=m.default({THREE,geo,scal,box,cyl,cvs,F,mat,matF,skora,lak,rdr,sc,A,Z,ton,szum,mow,muz,save,zapisz,BM,G,ludz,tab,PG,audioStart,domenu});BIJ.rozgrzej()}catch(e){console.error(e)}
  gotowe=true;menu();if(RK.jest&&!save.nick)RK.pytaj();window.__J={RK,zdarzenie,TN,pasy:()=>L,TR,szperacz,jupitery,komplet,KODY,skrot,audioStart,zbudujAudio,STA,BIJ,kod,odkoduj,pory,swiat,A,drop,bonus,salto,slimak,AR,artefakt,BS,plan,spotkanie,zakladka:z=>{zakl=z;menu()},G,tick,D,nowa,save,rysuj,cisn,domenu,rdr,zPrzyspieszeniem:f=>fast=f};
  let ak=0,warT=0;const petla=t=>{requestAnimationFrame(petla);if(window.__stop)return;const dt=Math.min(.05,last?(t-last)/1000:.016);last=t;
   if(wB()){BIJ.krok(dt);return}
