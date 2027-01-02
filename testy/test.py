@@ -430,6 +430,23 @@ def t_radio(b, a):
     assert 'Rap' in pg.inner_text('#ust .radio')
 
 
+def t_cisza(b, a):
+    """Głośnik w menu i w pauzie wycisza wszystko i pamięta to po odświeżeniu, a pasek bossa nie leży na bossie."""
+    pg = otworz(b, a)
+    pg.tap('#ust .cicho')
+    assert pg.evaluate('__J.A.gl.gain.value') == 0 and pg.evaluate('__J.save.c') == 1
+    pg.reload()
+    pg.wait_for_function('window.__J')
+    pg.tap('#start', force=True)
+    pg.wait_for_function("__J.G.st==='gra'&&__J.A.gl")
+    assert pg.evaluate('__J.A.gl.gain.value') == 0
+    pg.tap('#pauza', force=True)
+    pg.tap('#pz .cicho')
+    assert pg.evaluate('__J.A.gl.gain.value') == 1 and pg.get_attribute('#pz .cicho', 'aria-pressed') == 'true'
+    q = pg.evaluate("()=>{document.getElementById('boss').hidden=false;const r=document.getElementById('boss').getBoundingClientRect();return [r.top,r.bottom,r.width]}")
+    assert q[1] < 125 and q[2] > 150, q
+
+
 def t_powrot_iphone(b, a):
     """Wyjście z przeglądarki i powrót na iPhonie: po dotknięciu dźwięk gra dalej, kilka razy z rzędu."""
     ctx = b.new_context(viewport={'width': 390, 'height': 760}, has_touch=True, is_mobile=True, user_agent='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1')

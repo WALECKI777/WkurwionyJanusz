@@ -1,5 +1,11 @@
 # Co nowego
 
+## 4.0.1 (2 stycznia 2027)
+
+- Przycisk z głośnikiem w menu i w pauzie wycisza wszystko naraz
+- iPhone: mikrofon nie przełącza już gry w tryb rozmowy, w którym nie dało się ściszyć do zera
+- Nazwa i pasek bossa są na górze ekranu, nie na bossie
+
 ## 4.0 (2 stycznia 2027)
 
 - Drzyj ryja: włączasz mikrofon, wrzeszczysz, a auta zjeżdżają. Im głośniej, tym szybciej. Głos nie opuszcza telefonu

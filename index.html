@@ -64,8 +64,8 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 #dymek{position:absolute;left:78px;top:86px;max-width:300px;background:#fff;color:var(--k);font-weight:900;font-size:23px;line-height:1.05;padding:8px 12px;border-radius:14px 14px 14px 2px;transform-origin:0 0;transform:scale(0);transition:transform .13s;z-index:2}
 #dymek.on{transform:scale(1) rotate(-2deg)}
 #dymek.obcy{background:var(--yel)}
-#boss{position:absolute;left:60px;right:60px;top:146px;text-align:center;font-weight:900;font-size:21px;text-shadow:0 2px 4px #000}
-#boss .bar{margin-top:3px}
+#boss{position:absolute;left:106px;right:64px;top:80px;font-weight:900;font-size:18px;line-height:1.05;text-shadow:0 2px 4px #000;color:var(--yel)}#hud.bk #boss{right:116px}
+#boss span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#boss .bar{margin-top:2px;height:13px}#boss:not([hidden])~#dymek{left:10px;top:120px;border-radius:2px 14px 14px 14px}
 #napis{position:absolute;left:0;right:0;top:31%;text-align:center;font-weight:900;font-size:min(64px,15vw);line-height:.9;color:#fff;-webkit-text-stroke:7px var(--k);paint-order:stroke fill;text-shadow:0 4px 0 var(--k);opacity:0;padding:0 12px}
 #napis.on{animation:bum 1.7s both}
 #napis.kur{color:var(--yel);font-size:min(120px,25vw)}
@@ -96,8 +96,8 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
   <div id="trasa"><i id="trasaI"></i><span id="trP" style="bottom:50%"></span><span id="trK" style="bottom:100%"></span></div>
   <div id="stat"><div><b id="sM"></b> moc</div><div><b id="sT"></b> błysków/s</div><div><b id="sL"></b> <span id="sLn"></span></div></div><div id="bonus"></div>
   <div id="gar" hidden><i id="garI"></i></div><div id="garT" hidden>Gardło</div>
-  <div id="dymek" role="status"></div>
   <div id="boss" hidden><span id="bossN"></span><div class="bar"><i id="bossI"></i></div></div>
+  <div id="dymek" role="status"></div>
   <button id="bSl" class="moc" aria-label="Boost na ślimaka"><span><i style="font-style:normal"><svg viewBox="0 0 34 26"><path d="M2 24c0-4 6-3 12-3h10l3-12M27 9l-3-6M27 9l4-6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="14" cy="13" r="9" fill="#ffd21f"/><path d="M14 13c2-2 4 1 2 3s-7 1-6-4 9-6 10 0" fill="none" stroke="#8a5a00" stroke-width="2"/></svg>Ślimak</i></span></button>
   <button id="bSz" class="moc" hidden aria-label="Szperacz"><span><i style="font-style:normal"><svg viewBox="0 0 34 26"><path d="M9 8l21-7v24L9 18z" fill="#cfe8ff" opacity=".85"/><path d="M3 7h8v12H3z" fill="#fff"/><path d="M6 19v6" stroke="#fff" stroke-width="3"/></svg>Szperacz</i></span></button>
   <button id="bJu" class="moc" hidden aria-label="Jupitery z boiska"><span><i style="font-style:normal"><svg viewBox="0 0 34 26"><path d="M6 2h22v11H6z" fill="#fff"/><path d="M17 13v13" stroke="#fff" stroke-width="3"/><g fill="#ffd21f"><circle cx="11" cy="7.500" r="3"/><circle cx="17" cy="7.500" r="3"/><circle cx="23" cy="7.500" r="3"/></g></svg>Jupitery</i></span></button>
@@ -174,6 +174,8 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 @media(max-height:720px){#menu h1{font-size:min(44px,10.6vw)}#menu h1 span{display:inline}#menu h1 span+span:before{content:' '}#menu h1 .s{display:none}#tryby2{margin-top:10px}#tryby2 button{height:42px}#scL{height:34vh}#ust{margin-top:8px}#trud{margin-top:7px}#trud button{height:40px}#tryby .start{padding:9px 4px 10px}#garaz button{min-height:58px;padding:4px 9px}#tuning{grid-template-rows:repeat(2,minmax(58px,auto))}}
 #wA.sc{grid-template-columns:1fr;cursor:pointer}
 .dwa [hidden]+.drugi{grid-column:1/-1}
+.cicho svg{width:24px;height:22px;vertical-align:middle}.cicho[aria-pressed=false]{background:var(--red)!important;opacity:1!important}#pz .dwa .drugi{white-space:nowrap;font-size:18px}
+@media(max-width:380px){#ust{gap:5px!important}#ust button{padding:0 8px!important;font-size:15px!important}}
 #mik,#wie{display:flex;flex-direction:column;padding:14px;justify-content:center;background:#0b1c36d9;max-width:none;pointer-events:auto;z-index:5;overflow-y:auto}
 #mik>div,#wie>div{width:100%;max-width:420px;margin:auto;padding:18px;text-align:center}#mik h2,#wie h2{margin:4px 0;font-weight:900;font-size:42px;line-height:.92}#mik p,#wie p{font-size:18px;margin:6px 0}
 #miS{font-weight:900;font-size:30px!important;line-height:1;min-height:62px;display:grid;place-items:center;color:var(--yel)}
@@ -184,9 +186,9 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 #garT{position:absolute;left:8px;top:446px;font-weight:900;font-size:15px;text-shadow:0 1px 3px #000}
 @media(max-height:700px){#gar{top:296px;height:84px}#garT{top:384px}}
 </style>
-<div id="menu" class="ui"><span id="wer">v4.0</span>
+<div id="menu" class="ui"><span id="wer">v4.0.1</span>
   <h1><span>Wkurwiony</span><span>Janusz</span><span class="s znak">Lewy pas ↑</span></h1>
-  <div id="ust"><button class="radio" aria-label="Zmień stację">Radio: Techno</button><button id="oG" aria-pressed="true">Głosy</button><button id="oF" aria-pressed="true">Mocne miganie</button></div>
+  <div id="ust"><button class="radio" aria-label="Zmień stację">Radio: Techno</button><button id="oG" aria-pressed="true">Głosy</button><button id="oF" aria-pressed="true">Mocne miganie</button><button class="cicho" aria-label="Dźwięk"></button></div>
   <div class="sp"></div>
   <div id="syl" hidden></div>
   <div id="zak" role="tablist"><button id="zW" role="tab" aria-selected="true">Warsztat</button><button id="zT" role="tab" aria-selected="false">Wiejski tuning</button><button id="zA" role="tab" aria-selected="false">Artefakty</button><button id="zB" role="tab" aria-selected="false">Bilety</button><b id="mk">0 zł</b></div>
@@ -201,7 +203,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 <div id="scn" class="ui" hidden><div class="znak"><h2>Ściana chwały Janusza</h2><div id="scP"></div><div id="scO"><button data-z="0">Ten tydzień</button><button data-z="1">Od zawsze</button></div><ol id="scL"></ol><p id="scJ" role="status"></p><button id="scG" class="start">Bez końca, lecę!</button><div class="dwa"><button id="scN" class="drugi">Mój nick</button><button id="scZ" class="drugi">Zamknij</button></div></div></div>
 <div id="mik" class="ui" hidden><div class="znak"><h2>Drzyj ryja</h2><p>Wrzeszczysz do telefonu, auta zjeżdżają na prawy. Im głośniej, tym szybciej.</p><p id="miS" role="status"></p><div id="miP" class="bar"><i id="miI"></i></div><p>Głos zostaje w telefonie. Nic nie nagrywamy i nie wysyłamy.</p><button id="miD" class="start">Włącz mikrofon</button><div class="dwa"><button id="miW" class="drugi">Wyłącz</button><button id="miZ" class="drugi">Zamknij</button></div></div></div>
 <div id="wie" class="ui" hidden><div class="znak"><h2 id="wiH"></h2><ol id="wiL"></ol><button id="wiR" class="start">Rewanż, kurwa!</button><button id="wiZ" class="drugi">Niech mu będzie</button></div></div>
-<div id="pz" class="ui" hidden><div class="znak"><h2>Janusz na poboczu</h2><p>Lewy pas poczeka.</p><button id="pzD" class="start">Jadę dalej</button><button class="radio drugi">Radio</button><button id="pzM" class="drugi">Zjeżdżam do garażu</button></div></div>
+<div id="pz" class="ui" hidden><div class="znak"><h2>Janusz na poboczu</h2><p>Lewy pas poczeka.</p><button id="pzD" class="start">Jadę dalej</button><div class="dwa"><button class="radio drugi">Radio</button><button class="cicho drugi" aria-label="Dźwięk"></button></div><button id="pzM" class="drugi">Zjeżdżam do garażu</button></div></div>
 <div id="wynik" class="ui" hidden><div class="znak"><img id="wF" alt=""><h2 id="wH"></h2><p id="wP"></p><div id="wA" hidden></div><dl id="wL"></dl><button id="wD" class="start"></button><div class="dwa"><button id="wM" class="drugi">Do garażu</button><button id="wK" class="drugi">Wyzwij kumpla</button></div><textarea id="wT" readonly hidden rows="3"></textarea></div></div>
 
 <script type="module">
@@ -305,7 +307,7 @@ function zbudujAudio(){const C=window.AudioContext||window.webkitAudioContext;if
  const st=A.ctx;A.ctx=null;if(st)try{st.close().catch(()=>{})}catch{}
  try{if(navigator.audioSession)navigator.audioSession.type=MIC.str?'play-and-record':'playback'}catch{}
  const x=A.ctx=new C();x.resume();A.war=null;A.zr=[];A.cur=null;A.brk=0;A.wroc=false;
- A.out=x.createDynamicsCompressor();A.out.connect(x.destination);
+ A.out=x.createDynamicsCompressor();A.gl=x.createGain();A.gl.gain.value=save.c?0:1;A.out.connect(A.gl);A.gl.connect(x.destination);
  A.mus=x.createGain();A.mus.gain.value=0;A.lp=x.createBiquadFilter();A.lp.type='lowpass';A.lp.frequency.value=700;A.lp.connect(A.mus);A.mus.connect(A.out);
  A.vox=x.createGain();A.vox.gain.value=1.7;A.vox.connect(A.out);A.sfx=x.createGain();A.sfx.gain.value=.5;A.sfx.connect(A.out);
  if(!A.noise||A.noise.sampleRate!==x.sampleRate){const nb=A.noise=x.createBuffer(1,x.sampleRate,x.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=R()*2-1}
@@ -314,11 +316,11 @@ function zbudujAudio(){const C=window.AudioContext||window.webkitAudioContext;if
    Mikrofon słyszy też głośnik, więc porównujemy go z tym, co gra właśnie puszcza: tlo = szum otoczenia, L = ile głośnika wraca do mikrofonu */
 const MIC={str:null,on:false,r:0,tlo:-60,L:-30,oh:-100,zak:16,nad:0,dl:0,nr:0,buf:new Float32Array(2048),
  podlacz(){MIC.an=MIC.ao=null;const x=A.ctx;if(!x||!MIC.str)return;const pas=src=>{const h=x.createBiquadFilter(),l=x.createBiquadFilter(),a=x.createAnalyser(),z=x.createGain();h.type='highpass';h.frequency.value=350;l.type='lowpass';l.frequency.value=3500;a.fftSize=2048;z.gain.value=0;src.connect(h);h.connect(l);l.connect(a);a.connect(z);z.connect(x.destination);return a};
-  try{MIC.zr=x.createMediaStreamSource(MIC.str);MIC.an=pas(MIC.zr);MIC.ao=pas(A.out)}catch{MIC.an=null}},
+  try{MIC.zr=x.createMediaStreamSource(MIC.str);MIC.an=pas(MIC.zr);MIC.ao=pas(A.gl)}catch{MIC.an=null}},
  db(a){a.getFloatTimeDomainData(MIC.buf);let q=0;for(const v of MIC.buf)q+=v*v;return 10*Math.log10(q/2048+1e-10)},
- stop(){MIC.nr++;for(const t of MIC.str?.getTracks()||[])t.stop();MIC.str=MIC.an=MIC.ao=null;MIC.on=false;MIC.r=0},
+ stop(){MIC.nr++;for(const t of MIC.str?.getTracks()||[])t.stop();MIC.str=MIC.an=MIC.ao=null;MIC.on=false;MIC.r=0;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}},
  async wez(){if(!navigator.mediaDevices?.getUserMedia)throw 0;const nr=++MIC.nr;try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch{}
-  const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:false}});if(nr!==MIC.nr){for(const t of s.getTracks())t.stop();throw 0}
+  const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:!IOS,noiseSuppression:false,autoGainControl:false}});if(nr!==MIC.nr){for(const t of s.getTracks())t.stop();throw 0}
   MIC.str=s;MIC.oh=-100;MIC.tlo=-60;MIC.r=0;s.getTracks()[0].onended=()=>{if(MIC.str===s){MIC.stop();menu()}};zbudujAudio()},
  krok(dt){if(!MIC.an)return;const m=MIC.m=MIC.db(MIC.an),o=MIC.db(MIC.ao);MIC.oh=Math.max(o,MIC.oh-30*dt);const g=MIC.oh>-55;
   MIC.nad=m-Math.max(MIC.tlo,g?MIC.oh+MIC.L:-200);const c=MIC.on?cl((MIC.nad-6)/MIC.zak,0,1):0;MIC.r=c>MIC.r?lerp(MIC.r,c,Math.min(1,dt*25)):Math.max(c,MIC.r-dt*5);
@@ -762,7 +764,7 @@ function menu(){
  $('garaz').innerHTML=UP.map(u=>{const l=save.up[u.id],m=l>=u.max;return`<button data-u="${u.id}" class="${m?'max':cena(u)>save.kasa?'nie':''}"><b>${u.n}</b><span class="c">${m?'MAX':cena(u)+' zł'}</span><small>${m?u.d(l):u.d(l+1)}</small></button>`}).join('');
  if(!save.tro&&komplet()){save.tro=1;zapisz()}
  $('trud').innerHTML=TR.map((t,i)=>`<button role="radio" data-i="${i}" aria-checked="${save.tr===i}" class="${i>save.tro?'zam':''}">${t.n}${i?` x${t.k}`:''}</button>`).join('');
- radio();for(const[i,k]of[['oG','g'],['oF','f']])$(i).setAttribute('aria-pressed',!!save[k]);
+ radio();cicho();for(const[i,k]of[['oG','g'],['oF','f']])$(i).setAttribute('aria-pressed',!!save[k]);
  if(gotowe){$('start').disabled=false;$('startB').disabled=!BIJ;$('startB').innerHTML=`Napierdalanka<small>${BIJ?'Teraz: '+BIJ.nast():'…'}</small>`;$('startK').disabled=false;$('startKs').textContent=save.bkr[save.tr]?'rekord '+dkm(save.bkr[save.tr]):(RK.jest?'na Ścianę chwały':'ile dojedziesz?');$('bSc').hidden=!RK.jest;$('bMis').textContent=MIC.on?'włączone':'do mikrofonu';$('bScs').textContent=save.nick||'Janusza';$('start').innerHTML=`Jazda!<small>${({eg:'Egipt',an:'Anglia'})[save.kraj]||(save.tr?'Polska':'Poziom '+save.lvl)}: ${nazwa(plan(save[etK()])[1])}${save.rek?'<br>Rekord: '+save.rek:''}</small>`}}
 for(const[i,k]of[['zW',0],['zT',1],['zA',2],['zB',3]])$(i).onclick=()=>{zakl=k;menu();$('tuning').scrollLeft=0};
 let trT;$('trud').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,w=$('trI');clearTimeout(trT);w.hidden=true;audioStart();
@@ -780,14 +782,15 @@ $('garaz').onclick=e=>{const b=e.target.closest('button');if(!b)return;audioStar
 /* kolejka: Techno, Rap, Banger, cisza i od nowa */
 const radio=()=>{for(const b of document.querySelectorAll('.radio')){b.textContent=save.m?'Radio: '+STA[save.st].n:'Radio: cisza';b.setAttribute('aria-pressed',!!save.m)}};
 function przelacz(){const k=Object.keys(STA),i=save.m?k.indexOf(save.st)+1:0,nowy=!A.ctx;if(i<k.length){save.st=k[i];save.m=1}else save.m=0;zapisz();audioStart();if(!nowy&&save.m&&A.gra!==save.st)stacja();else muz();radio();if(save.m)szum(.25,2600,.2,{f2:700,q:3})}
-addEventListener('click',e=>{if(e.target.closest?.('.radio'))przelacz()});
+addEventListener('click',e=>{if(e.target.closest?.('.radio'))przelacz();else if(e.target.closest?.('.cicho')){save.c=save.c?0:1;zapisz();audioStart();if(A.gl)A.gl.gain.value=save.c?0:1;cicho()}});
+const cicho=()=>{for(const b of document.querySelectorAll('.cicho')){b.setAttribute('aria-pressed',!save.c);b.innerHTML='<svg viewBox="0 0 24 22"><path d="M2 7h5l6-5v18l-6-5H2z" fill="#fff"/><path d="'+(save.c?'M16 7l7 8M23 7l-7 8':'M16 6q4 5 0 10M19 3q7 8 0 16')+'" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>'+(b.closest('#pz')?(save.c?' Cisza':' Dźwięk'):'')}};
 for(const[i,k]of[['oG','g'],['oF','f']])$(i).onclick=()=>{save[k]=save[k]?0:1;zapisz();audioStart();muz();menu()};
 $('start').onclick=()=>{audioStart();nowa()};$('startB').onclick=()=>{audioStart();zakl=0;BIJ.wejdz(1)};
 /* zapis gry jako kod: JANUSZ-<dane>-<suma kontrolna>. Wczytany kod jest sprawdzany i przycinany do zakresów */
 const suma=t=>{let h=7;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;return h.toString(36)};
 const kod=()=>{const t=btoa(unescape(encodeURIComponent(JSON.stringify(save)))).replace(/=+$/,'');return`JANUSZ-${t}-${suma(t)}`};
 function odkoduj(k){const m=/^JANUSZ-([A-Za-z0-9+/]+)-([a-z0-9]+)$/.exec(k.replace(/\s+/g,''));if(!m||suma(m[1])!==m[2])return null;let s;try{s=JSON.parse(decodeURIComponent(escape(atob(m[1]))))}catch{return null}if(!s||typeof s!=='object')return null;
- const n=(v,a,b)=>{v=Math.floor(Number(v));return Number.isFinite(v)?cl(v,a,b):a},o={kasa:n(s.kasa,0,9999999),rek:n(s.rek,0,99999),lvl:n(s.lvl,1,999),maxl:n(s.maxl,1,999),runs:n(s.runs,0,999999),nr:n(s.nr,1,999),nrE:n(s.nrE,1,999),nrA:n(s.nrA,1,999),hL:n(s.hL,0,999),hP:n(s.hP,0,999),tro:n(s.tro,0,2),up:{},tn:{},ar:{},ak:[],bil:{},st:STA[s.st]?s.st:'techno',m:s.m?1:0,g:s.g?1:0,f:s.f?1:0};
+ const n=(v,a,b)=>{v=Math.floor(Number(v));return Number.isFinite(v)?cl(v,a,b):a},o={kasa:n(s.kasa,0,9999999),rek:n(s.rek,0,99999),lvl:n(s.lvl,1,999),maxl:n(s.maxl,1,999),runs:n(s.runs,0,999999),nr:n(s.nr,1,999),nrE:n(s.nrE,1,999),nrA:n(s.nrA,1,999),hL:n(s.hL,0,999),hP:n(s.hP,0,999),tro:n(s.tro,0,2),up:{},tn:{},ar:{},ak:[],bil:{},st:STA[s.st]?s.st:'techno',m:s.m?1:0,g:s.g?1:0,f:s.f?1:0,c:s.c?1:0};
  for(const u of UP)o.up[u.id]=n(s.up?.[u.id],0,u.max);for(const u of TN){const v=n(s.tn?.[u.id],0,2);if(v)o.tn[u.id]=v}for(const a of AR){const v=n(s.ar?.[a.id],0,5);if(v)o.ar[a.id]=v}
  if(Array.isArray(s.ak))o.ak=AR.map(a=>a.id).filter(k=>s.ak.includes(k)&&o.ar[k]).slice(0,3);for(const k of['eg','an'])if(s.bil?.[k])o.bil[k]=1;o.kraj=o.bil[s.kraj]?s.kraj:'pl';o.tr=Math.min(n(s.tr,0,2),o.tro);o.kody=Array.isArray(s.kody)?Object.keys(KODY).filter(k=>s.kody.includes(k)):[];o.bkr=[0,1,2].map(i=>cl(Number(s.bkr?.[i])||0,0,9999));if(NICK.test(s.nick||'')&&/^[0-9a-f]{32}$/.test(s.klucz||'')){o.nick=s.nick;o.klucz=s.klucz}else{o.nick='';o.klucz=''}o.bij={pok:n(s.bij?.pok,0,7),ng:n(s.bij?.ng,0,99),wyg:n(s.bij?.wyg,0,99999)};return o}
 /* kody na kasę: tu leżą tylko skróty, więc samych haseł nie widać w repo. Każdy działa raz na zapis.
@@ -1139,7 +1142,7 @@ async function start(){
    else if(e.k==='boss'){const b=BM[e.b],q=b.sk+e.fl*.05;b.visible=true;b.position.set(e.x,0,e.z);b.rotation.set(0,e.yaw,e.roll);b.scale.setScalar(q);b.an(e,puls,dt);for(const m of b.mm)m.emissive.setScalar(e.fl*.13);if(nc<108)inst(cien,nc++,e.x,.05,e.z,e.hw*2.1,1,e.hl*2.6);
     const lh=e.b==='helmut'&&e.akt==='strefa'?3.4:1.3+(e.b==='tesciowa'?Math.max(0,Math.sin(czas*(save.f?11:3)))*2:0);for(const x of[-b.sw[0]*q,b.sw[0]*q])oko(e.x+x,b.sw[1]*q,e.z+b.sw[2]*q,lh);
     if(R()<dt*30)part(e.x+rnd(-.5,.5),.6,e.z+2,0,1,8,.4,1.2,e.akt==='cel'?ORA:DYM,e.akt==='cel'?1:0);
-    if(e.st==='jedzie'){liczba(sl(e.hp),e.x,BS[e.b].ly,e.z,e.side?1.15:1.6,[1,.85,.3]);const mig=.35+.25*Math.sin(czas*(save.f?28:8));
+    if(e.st==='jedzie'){if(e.side)liczba(sl(e.hp),e.x,BS[e.b].ly,e.z,1.15,[1,.85,.3]);const mig=.35+.25*Math.sin(czas*(save.f?28:8));
      if(e.akt==='cel')for(const x of e.szer>2?[e.cx-1.35,e.cx+1.35]:[e.cx])pasC(x,mig,'#ff2010');
      if(e.akt==='strefa')for(const x of e.pasy)pasC(x,e.wal?(save.f?1:.6):mig,e.wal?'#fff3c8':e.b==='helmut'?'#ffb400':'#3a7bff')}}}
   {const z=g.zd;f16E.visible=samE.visible=false;if(z&&jazda){if(z.k==='f16'){if(z.t<1.5)for(const x of z.pasy)pasC(x,.35+.25*Math.sin(czas*(save.f?28:8)),'#ff2010');else if(z.t<1.9)for(const x of z.pasy)pasC(x,save.f?.9:.5,'#ffb03a');
@@ -1171,7 +1174,7 @@ async function start(){
  swiat(pory());
  /* rozgrzewka shaderów, żeby pierwszy TIR i kurwica nie przycięły */
  const ukr=[...tir,f16E,samE,...Object.values(BM),...Object.values(TG),ne,rakM[0],basP,sli,parM,kapM[0],pies,...cele.slice(0,1),...brk.slice(0,1),...bec.slice(0,1),kol,poc[0]].map(o=>[o,o.visible]);ukr.forEach(([o])=>o.visible=true);rdr.compile(sc,cam);ukr.forEach(([o,x])=>o.visible=x);
- try{const m=await import('./bijatyka.js?v=4.0');BIJ=m.default({THREE,geo,scal,box,cyl,cvs,F,mat,matF,skora,lak,rdr,sc,A,Z,ton,szum,mow,muz,save,zapisz,BM,G,ludz,tab,PG,audioStart,domenu});BIJ.rozgrzej()}catch(e){console.error(e)}
+ try{const m=await import('./bijatyka.js?v=4.0.1');BIJ=m.default({THREE,geo,scal,box,cyl,cvs,F,mat,matF,skora,lak,rdr,sc,A,Z,ton,szum,mow,muz,save,zapisz,BM,G,ludz,tab,PG,audioStart,domenu});BIJ.rozgrzej()}catch(e){console.error(e)}
  gotowe=true;menu();if(RK.jest&&!save.nick)RK.pytaj();else RK.wiesci();window.__J={MIC,RK,zdarzenie,TN,pasy:()=>L,TR,szperacz,jupitery,komplet,KODY,skrot,audioStart,zbudujAudio,STA,BIJ,kod,odkoduj,pory,swiat,A,drop,bonus,salto,slimak,AR,artefakt,BS,plan,spotkanie,zakladka:z=>{zakl=z;menu()},G,tick,D,nowa,save,rysuj,cisn,domenu,rdr,zPrzyspieszeniem:f=>fast=f};
  let ak=0,warT=0;const petla=t=>{requestAnimationFrame(petla);if(window.__stop)return;const dt=Math.min(.05,last?(t-last)/1000:.016);last=t;MIC.krok(dt);
   if(wB()){BIJ.krok(dt);return}
