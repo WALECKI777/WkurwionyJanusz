@@ -1,5 +1,10 @@
 # Co nowego
 
+## 2.2 (2 stycznia 2027)
+
+- Bilet do Egiptu tańszy: 5000 zł zamiast 10 000 zł
+- Poprawka: siłowanie na promienie z Helmutem odpala się zawsze, gdy obaj świecą
+
 ## 2.1 (2 stycznia 2027)
 
 - Radio z trzema stacjami: Techno (pierwszy numer), Rap (Janusz nawija) i Banger. Przełączasz w menu i w pauzie
