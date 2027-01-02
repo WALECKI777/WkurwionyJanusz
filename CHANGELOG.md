@@ -1,5 +1,11 @@
 # Co nowego
 
+## 3.2 (2 stycznia 2027)
+
+- Nowy tryb Bez końca: jedziesz, aż padniesz, liczą się kilometry
+- Ściana chwały Janusza: ranking z nickami, tygodniowy i od zawsze, osobno na każdy poziom (włącza się po podpięciu bazy)
+- Więcej miejsca w menu na niskich ekranach
+
 ## 3.1 (2 stycznia 2027)
 
 - Obsada z odcinków, ośmiu nowych bossów: F-16, Elektryk na autopilocie, Busiarz, Tata Sum, Dentysta, Szef w limuzynie, Pani z okienka i Kapitan promu

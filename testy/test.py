@@ -4,7 +4,7 @@
   python testy/test.py            # wszystko
   python testy/test.py zapis      # tylko testy z "zapis" w nazwie
 """
-import http.server, os, pathlib, sys, threading, traceback
+import http.server, json, os, pathlib, sys, threading, traceback
 from playwright.sync_api import sync_playwright
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
@@ -19,10 +19,11 @@ class Cichy(http.server.SimpleHTTPRequestHandler):
         pass
 
 
-def otworz(b, adres, zapis=None, w=390, h=760):
+def otworz(b, adres, zapis=None, w=390, h=760, rk=None):
     ctx = b.new_context(viewport={'width': w, 'height': h}, has_touch=True, is_mobile=True)
     if zapis:
         ctx.add_init_script(f"if(!localStorage.getItem('janusz-lewy-pas'))localStorage.setItem('janusz-lewy-pas',{zapis!r})")
+    ctx.add_init_script(f'window.__RK={json.dumps(rk or dict(url="", key=""))}')
     pg = ctx.new_page()
     pg.set_default_timeout(90000)
     pg.on('pageerror', lambda e: BLEDY.append('wyjątek: ' + str(e)[:300]))
@@ -38,7 +39,7 @@ def t_menu(b, a):
     for w, h in ((390, 760), (360, 640), (430, 930)):
         pg = otworz(b, a, w=w, h=h)
         assert 'Jazda' in pg.inner_text('#start') and 'Napierdalanka' in pg.inner_text('#startB')
-        for i in ('start', 'startB', 'trud', 'zW', 'zT', 'zA', 'zB', 'garaz'):
+        for i in ('start', 'startB', 'startK', 'trud', 'zW', 'zT', 'zA', 'zB', 'garaz'):
             q = pg.locator('#' + i).bounding_box()
             assert q['x'] >= 0 and q['x'] + q['width'] <= w + 1 and q['y'] + q['height'] <= h + 1, f'#{i} wystaje na {w}x{h}: {q}'
         pg.context.close()
@@ -172,6 +173,67 @@ def t_zapas_po_wszystkim(b, a):
     assert r == 'ok', r
 
 
+def t_bez_konca(b, a):
+    """Bez końca jedzie, aż padniesz, a bossowie się zmieniają."""
+    pg = otworz(b, a)
+    pg.tap('#startK', force=True)
+    pg.wait_for_function("__J.G.st==='gra'&&__J.G.bk")
+    assert pg.is_visible('#kmt') and not pg.is_visible('#trasa')
+    r = pg.evaluate("""()=>{window.__stop=1;const J=__J,G=J.G,bo=new Set;for(let i=0;i<60*240;i++){G.zycie=5;G.moc=3000;J.tick(1/60);for(const e of G.ents)if(e.k!=='auto'&&e.k!=='beczka')bo.add(e.b||e.k)}const km=G.dys;for(let i=0;i<60*400&&G.st==='gra';i++){G.zycie=Math.min(G.zycie,1);G.moc=1;J.tick(1/60)}return [bo.size,G.etap,km>10,G.st,J.save.bkr[0]>10,J.save.lvl]}""")
+    assert r[0] >= 3 and r[1] >= 3 and r[2:] == [True, 'koniec', True, 1], r
+    assert 'km' in pg.inner_text('#wH')
+    pg.tap('#wD', force=True)
+    assert pg.evaluate('__J.G.bk&&__J.G.dys<1')
+
+
+def t_sciana_chwaly(b, a):
+    """Nick przy wejściu, wynik leci na Ścianę chwały, cudzy nick nie jest groźny, a bez neta gra działa."""
+    zap, stan = [], {'pada': False}
+
+    def baza(route):
+        f, d = route.request.url.split('/')[-1], json.loads(route.request.post_data or '{}')
+        zap.append((f, d))
+        if stan['pada']:
+            return route.abort()
+        o = {'rk_nick': {'ok': d.get('p_nick') != 'Zajęty', 'nick': d.get('p_nick'), 'blad': 'zajety'}, 'rk_start': '11111111-1111-1111-1111-111111111111', 'rk_koniec': {'ok': True, 'miejsce': 2, 'rekord': True},
+             'rk_top': {'top': [{'m': 1, 'n': '<img src=x onerror=alert(1)>', 'km': 44.4, 'p': 300, 'ja': False}, {'m': 2, 'n': 'Wąsaty', 'km': 12.34, 'p': 90, 'ja': True}], 'ja': {'m': 2, 'n': 'Wąsaty', 'km': 12.34, 'p': 90}, 'ilu': 2}}[f]
+        route.fulfill(json=o)
+    ctx0 = b.new_context
+    def nowy(**k):
+        c = ctx0(**k)
+        c.route('**/rest/v1/rpc/*', baza)
+        return c
+    b.new_context = nowy
+    pg = otworz(b, a, rk={'url': a.rstrip('/'), 'key': 'x'})
+    assert pg.is_visible('#nik'), 'nie pyta o nick'
+    for zly, tekst in (('ab', '3 do 14'), ('Zajęty', 'ktoś ma')):
+        pg.fill('#nikT', zly)
+        pg.tap('#nikD', force=True)
+        pg.wait_for_function('t=>document.getElementById("nikI").textContent.includes(t)', arg=tekst)
+    pg.fill('#nikT', ' Wąsaty ')
+    pg.tap('#nikD', force=True)
+    pg.wait_for_function('document.getElementById("nik").hidden')
+    assert len(zap[-1][1]['p_klucz']) == 32 and pg.evaluate('__J.save.nick') == 'Wąsaty'
+    pg.tap('#startK', force=True)
+    pg.wait_for_function("__J.G.st==='gra'")
+    pg.evaluate("()=>{window.__stop=1;const J=__J,G=J.G;for(let i=0;i<60*400&&G.st==='gra';i++){G.zycie=Math.min(G.zycie,1);J.tick(1/60)}}")
+    pg.wait_for_function('document.getElementById("wA").textContent.includes("Miejsce 2")')
+    assert [x[0] for x in zap[-2:]] == ['rk_start', 'rk_koniec'] and zap[-1][1]['p_km'] > 0
+    pg.tap('#wA')
+    pg.wait_for_function('document.querySelectorAll("#scL li").length===2')
+    assert pg.locator('#scL img').count() == 0 and 'miejsce 2 z 2' in pg.inner_text('#scJ')
+    q = pg.locator('#scZ').bounding_box()
+    assert q['y'] + q['height'] <= 760
+    stan['pada'] = True
+    pg.tap('#scP button:nth-child(2)')
+    pg.wait_for_function('document.getElementById("scL").textContent.includes("połączenia")')
+    pg.tap('#scZ')
+    pg.tap('#wD', force=True)
+    pg.evaluate("()=>{const J=__J,G=J.G;for(let i=0;i<60*400&&G.st==='gra';i++){G.zycie=Math.min(G.zycie,1);J.tick(1/60)}}")
+    pg.wait_for_function('document.getElementById("wA").textContent.includes("Nie udało")')
+    BLEDY[:] = [x for x in BLEDY if 'ERR_FAILED' not in x]
+
+
 def t_obsada(b, a):
     """Każdy boss z odcinków wjeżdża, atakuje i da się go pogonić."""
     pg = otworz(b, a)
@@ -298,6 +360,7 @@ def t_radio(b, a):
 def t_powrot_iphone(b, a):
     """Wyjście z przeglądarki i powrót na iPhonie: po dotknięciu dźwięk gra dalej, kilka razy z rzędu."""
     ctx = b.new_context(viewport={'width': 390, 'height': 760}, has_touch=True, is_mobile=True, user_agent='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1')
+    ctx.add_init_script('window.__RK={url:"",key:""}')
     pg = ctx.new_page()
     pg.set_default_timeout(90000)
     pg.on('pageerror', lambda e: BLEDY.append('wyjątek: ' + str(e)[:300]))
