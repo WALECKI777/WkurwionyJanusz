@@ -96,12 +96,25 @@ def t_kody_na_kase(b, a):
     assert wpisz('PROBNYLOS')[1] == 1500, 'kod zadziałał dwa razy'
     assert wpisz('probny komplet')[1] == 99999
     r = pg.evaluate("()=>{const s=__J.save,o=__J.odkoduj(__J.kod());return [s.up,Object.values(s.tn).every(v=>v===2),Object.values(s.ar).every(v=>v===5),s.ak.length,s.bil.eg,s.bij.pok,o&&o.kasa]}")
-    assert r[0] == {'zar': 10, 'palec': 8, 'blacha': 2, 'kur': 6} and r[1:] == [True, True, 3, 1, 4, 99999], r
+    assert r[0] == {'zar': 10, 'palec': 8, 'blacha': 2, 'kur': 6} and r[1:] == [True, True, 3, 1, 7, 99999], r
     pg.tap('#zpZ')
     pg.tap('#start', force=True)
     pg.wait_for_function("__J.G.st==='gra'")
     r = pg.evaluate("()=>{window.__stop=1;for(let i=0;i<900;i++)__J.tick(1/60);__J.rysuj(.016);return __J.G.t}")
     assert r > 10
+
+
+def t_karty_sie_nie_nakladaja(b, a):
+    """Na żadnej karcie w menu tekst nie wchodzi na tekst ani nie wystaje."""
+    for w, h in ((360, 640), (390, 664), (430, 930)):
+        pg = otworz(b, a, w=w, h=h)
+        for stan in (0, 2):
+            pg.evaluate('v=>{for(const t of __J.TN)__J.save.tn[t.id]=v;for(const x of __J.AR)__J.save.ar[x.id]=5}', stan)
+            for z in range(4):
+                zle = pg.evaluate("""z=>{__J.zakladka(z);const o=[];for(const k of document.querySelectorAll(z?'#tuning button':'#garaz button')){const q=[...k.querySelectorAll('b,.c,small')].map(e=>{const r=document.createRange();r.selectNodeContents(e);return[e.textContent,r.getBoundingClientRect()]}),B=k.getBoundingClientRect();
+                  for(let i=0;i<q.length;i++){const[t,A]=q[i];if(A.right>B.right+1||A.bottom>B.bottom+2)o.push('wystaje: '+t);for(let j=i+1;j<q.length;j++){const C=q[j][1];if(Math.min(A.right,C.right)-Math.max(A.left,C.left)>1&&Math.min(A.bottom,C.bottom)-Math.max(A.top,C.top)>5)o.push(t+' / '+q[j][0])}}}return o}""", z)
+                assert not zle, (w, z, zle[:4])
+        pg.context.close()
 
 
 WSZYSTKO = "()=>{const J=__J,s=J.save;Object.assign(s.up,{zar:10,palec:8,blacha:2,kur:6});for(const t of J.TN)s.tn[t.id]=2}"
@@ -159,6 +172,21 @@ def t_zapas_po_wszystkim(b, a):
     assert r == 'ok', r
 
 
+def t_obsada(b, a):
+    """Każdy boss z odcinków wjeżdża, atakuje i da się go pogonić."""
+    pg = otworz(b, a)
+    r = pg.evaluate("""()=>{window.__stop=1;const J=__J,G=J.G,o={};for(const k of ['f16','elektryk','busiarz','sum','dentysta','szef','okienko','kapitan']){J.nowa();G.plan=[k,k];G.t=49.9;G.ents=[];const r=new Set;let n=0;for(let i=0;i<60*60&&!G.ents.some(e=>e.b===k);i++)J.tick(1/60);for(let i=0;i<60*14;i++){G.zycie=5;for(const e of G.ents)if(e.b===k){e.hp=e.hp0;r.add(e.akt)}J.tick(1/60);for(const p of G.proj)r.add(p.k);if(i%97===0)J.rysuj(.016)}for(const e of G.ents)if(e.b===k){e.hp=1}for(let i=0;i<900&&G.ents.some(e=>e.b===k&&e.st==='jedzie');i++){G.zycie=5;G.tx=G.ents.find(e=>e.b===k).x;J.tick(1/60)}o[k]=[[...r].length,G.ents.some(e=>e.b===k&&e.st==='jedzie')]}return o}""")
+    assert all(x[0] >= 3 and not x[1] for x in r.values()), r
+
+
+def t_f16_i_samolot(b, a):
+    """Nalot boli tylko na czerwonym pasie, a samolot zostawia walizki z kasą."""
+    pg = otworz(b, a)
+    r = pg.evaluate("""()=>{window.__stop=1;const J=__J,G=J.G,o=[];for(const stoi of[1,0]){J.nowa();G.t=12;G.ents=[];G.nw=G.nb=G.ng=G.nzd=99;J.zdarzenie('f16');const p=G.zd.pasy[0],z=G.zycie;G.tx=G.x=stoi?p:J.pasy().find(l=>!G.zd.pasy.includes(l));for(let i=0;i<150;i++){J.tick(1/60);if(i%30===0)J.rysuj(.016)}o.push(z-G.zycie)}
+      J.nowa();G.ents=[];G.nw=G.nb=G.ng=G.nzd=99;const k=G.kasa;J.zdarzenie('samolot');for(let i=0;i<500;i++){const q=G.proj.find(p=>p.k==='walizka');if(q)G.tx=q.tx;J.tick(1/60);if(i%30===0)J.rysuj(.016)}o.push(G.kasa-k);return o}""")
+    assert r[0] == 1 and r[1] == 0 and r[2] >= 60, r
+
+
 def t_bilet_egipt(b, a):
     """Bilet kosztuje 5000 zł, bez kasy się nie kupi, a trzeci kraj jest zamknięty."""
     pg = otworz(b, a)
@@ -182,7 +210,7 @@ def t_bijatyka_dotyk(b, a):
     """Cała droga palcem: menu, wybór rywala, ciosy, pauza, powrót."""
     pg = otworz(b, a)
     pg.tap('#startB', force=True)
-    assert pg.is_visible('#wWyb') and pg.locator('#wLis button:disabled').count() == 4
+    assert pg.is_visible('#wWyb') and pg.locator('#wLis button:disabled').count() == 7
     pg.tap('#wGo', force=True)
     pg.evaluate("()=>{window.__stop=1;const B=__J.BIJ;while(B.S.faza!=='walka')B.tick(1/60);B.stan().X.my=99}")
     for guzik, stan in (('#wB1', 'j1'), ('#wB2', 'kop')):
@@ -228,7 +256,7 @@ def t_silowanie(b, a):
 def t_bijatyka_balans(b, a):
     """Każdą walkę da się skończyć, drabinka rośnie, klepanie jednego przycisku nie wystarcza na Zdzicha."""
     pg = otworz(b, a)
-    w = pg.evaluate("""()=>{window.__stop=1;const B=__J.BIJ,o={};for(const k of B.KOL){let w=0;for(let i=0;i<30;i++){__J.save.bij={pok:4,ng:0,wyg:0};Object.assign(__J.save.up,{zar:0,blacha:0});B.start(k);B.S.auto=true;let q=0;while(B.S.faza!=='koniec'){B.tick(1/60);if(q++>30000)return 'zawieszona walka: '+k}if(B.stan().J.rece>1)w++}o[k]=w}return o}""")
+    w = pg.evaluate("""()=>{window.__stop=1;const B=__J.BIJ,o={};for(const k of B.KOL){let w=0;for(let i=0;i<30;i++){__J.save.bij={pok:7,ng:0,wyg:0};Object.assign(__J.save.up,{zar:0,blacha:0});B.start(k);B.S.auto=true;let q=0;while(B.S.faza!=='koniec'){B.tick(1/60);if(q++>30000)return 'zawieszona walka: '+k}if(B.stan().J.rece>1)w++}o[k]=w}return o}""")
     print('   wygrane bota na 30:', w)
     assert isinstance(w, dict), w
     assert w['kurier'] >= 20 and w['tesciowa'] <= 15 and w['tesciowa'] < w['straznik'], w
@@ -238,7 +266,7 @@ def t_bijatyka_nagroda(b, a):
     """Wygrana odblokowuje następnego, kasa jest wspólna z garażem."""
     pg = otworz(b, a)
     r = pg.evaluate("""()=>{window.__stop=1;const B=__J.BIJ,o=[];for(const k of B.KOL){B.start(k);let q=0;while(B.S.faza!=='koniec'&&q++<9000){B.stan().J.hp=100;const X=B.stan().X;X.hp=Math.min(X.hp,3);B.S.auto=true;B.tick(1/60)}o.push([__J.save.bij.pok,__J.save.bij.ng,__J.save.kasa])}return o}""")
-    assert [x[0] for x in r] == [1, 2, 3, 4, 0] and r[-1][1] == 1, r
+    assert [x[0] for x in r] == [1, 2, 3, 4, 5, 6, 7, 0] and r[-1][1] == 1, r
     assert all(x[2] < y[2] for x, y in zip(r, r[1:])), r
     assert pg.evaluate("JSON.parse(localStorage.getItem('janusz-lewy-pas')).kasa") == r[-1][2]
 

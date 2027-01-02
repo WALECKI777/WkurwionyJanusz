@@ -1,5 +1,13 @@
 # Co nowego
 
+## 3.1 (2 stycznia 2027)
+
+- Obsada z odcinków, ośmiu nowych bossów: F-16, Elektryk na autopilocie, Busiarz, Tata Sum, Dentysta, Szef w limuzynie, Pani z okienka i Kapitan promu
+- Na trasie: nalot F-16 (uciekaj z czerwonego pasa) i samolot, który gubi walizki z kasą
+- Napierdalanka: nowi rywale Busiarz, Dentysta i Szef
+- Tuning z odcinków: skrzydła z desek, kawałek parkingu, grill na haku, dopalacz od F-16
+- Poprawka: teksty na kartach nie nachodzą na siebie
+
 ## 3.0 (2 stycznia 2027)
 
 - Poziomy trudności. Hard (po kupieniu całego Warsztatu i tuningu): 5 pasów, więcej aut, trzy TIR-y, 2x kasa. Pokurwiony Janusz (po trzech wygranych na Hardzie): auta pod prąd, zawsze dwóch bossów, dzwon za dwa życia, 4x kasa
