@@ -1,5 +1,5 @@
 -- Ranking "Wkurwiony Janusz". Wklej całość w Supabase: SQL Editor, New query, Run. Można puszczać wiele razy.
--- Gra nie ma dostępu do tabel, tylko do czterech funkcji rk_*. Klucz gracza to losowy ciąg z jego telefonu, w bazie leży sam skrót.
+-- Gra nie ma dostępu do tabel, tylko do funkcji rk_*. Klucz gracza to losowy ciąg z jego telefonu, w bazie leży sam skrót.
 create table if not exists public.gracze(
   id uuid primary key default gen_random_uuid(),
   nick text not null,
@@ -88,6 +88,55 @@ begin
     select jsonb_build_object('top',coalesce((select jsonb_agg(jsonb_build_object('m',m,'n',n,'km',km,'p',p,'ja',ja) order by m,kiedy) from(select * from r order by m,kiedy limit 50)x),'[]'::jsonb),
       'ja',(select jsonb_build_object('m',m,'n',n,'km',km,'p',p) from r where ja),'ilu',(select count(*) from r)));
 end$$;
+
+-- kto kogo zepchnął na prawy (gra 4.0). Trzymamy 30 dni
+create table if not exists public.spychania(
+  kto uuid not null references public.gracze(id) on delete cascade,
+  kogo uuid not null references public.gracze(id) on delete cascade,
+  tr smallint not null,
+  dzien date not null,
+  km numeric(8,2) not null,
+  widziane boolean not null default false,
+  kiedy timestamptz not null default now(),
+  primary key(kogo,kto,tr,dzien));
+create index if not exists spychania_kto on public.spychania(kto);
+alter table public.spychania enable row level security;
+revoke all on public.spychania from anon,authenticated;
+
+-- kogo spotkasz na lewym pasie: dziesięciu najlepszych i losowe pół setki
+create or replace function public.rk_ludzie(p_tr integer,p_klucz text default null) returns jsonb language sql volatile security definer set search_path='' as $$
+  with r as(select q.nick n,w.km,row_number() over(order by w.km desc) m from public.wyniki w join public.gracze q on q.id=w.gracz
+      where w.tr=p_tr and w.tydzien='1900-01-01' and not q.ban and q.klucz<>public.rk_skrot(coalesce(p_klucz,'')))
+  select coalesce(jsonb_agg(jsonb_build_object('n',n,'km',km)),'[]'::jsonb) from(select n,km from r order by m>10,random() limit 60)x
+$$;
+
+-- po przejeździe: nicki zepchniętych. Liczy się tylko ktoś, kogo rekord naprawdę przebiłeś
+create or replace function public.rk_zepchnij(p_klucz text,p_tr integer,p_nicki text[]) returns integer language plpgsql security definer set search_path='' as $$
+declare g uuid;moj numeric;n integer;
+begin
+  select q.id,w.km into g,moj from public.gracze q join public.wyniki w on w.gracz=q.id and w.tr=p_tr and w.tydzien='1900-01-01' where q.klucz=public.rk_skrot(p_klucz) and not q.ban;
+  if g is null or coalesce(array_length(p_nicki,1),0) not between 1 and 40 then return 0;end if;
+  delete from public.spychania where kto=g and kiedy<now()-interval '30 days';
+  insert into public.spychania(kto,kogo,tr,dzien,km)
+    select g,q.id,p_tr,(now() at time zone 'Europe/Warsaw')::date,w.km from public.gracze q join public.wyniki w on w.gracz=q.id and w.tr=p_tr and w.tydzien='1900-01-01'
+    where q.nick=any(p_nicki) and q.id<>g and not q.ban and w.km<=moj+0.35 on conflict do nothing;
+  get diagnostics n=row_count;return n;
+end$$;
+
+-- kto mnie zepchnął od ostatniego razu; odczytane znikają
+create or replace function public.rk_wiesci(p_klucz text) returns jsonb language plpgsql security definer set search_path='' as $$
+declare g uuid;o jsonb;
+begin
+  select id into g from public.gracze where klucz=public.rk_skrot(p_klucz);
+  if g is null then return jsonb_build_object('ile',0,'top','[]'::jsonb);end if;
+  with r as(select q.nick n,s.km,s.tr,s.kiedy from public.spychania s join public.gracze q on q.id=s.kto where s.kogo=g and not s.widziane and not q.ban)
+    select jsonb_build_object('ile',(select count(*) from r),'top',coalesce((select jsonb_agg(jsonb_build_object('n',n,'km',km,'tr',tr) order by kiedy desc) from(select * from r order by kiedy desc limit 5)x),'[]'::jsonb)) into o;
+  update public.spychania set widziane=true where kogo=g and not widziane;
+  return o;
+end$$;
+
+revoke all on function public.rk_ludzie(integer,text),public.rk_zepchnij(text,integer,text[]),public.rk_wiesci(text) from public,anon,authenticated;
+grant execute on function public.rk_ludzie(integer,text),public.rk_zepchnij(text,integer,text[]),public.rk_wiesci(text) to anon;
 
 revoke all on function public.rk_skrot(text),public.rk_tydzien(),public.rk_nick(text,text),public.rk_start(text,integer),public.rk_koniec(text,uuid,numeric,integer),public.rk_top(integer,boolean,text) from public,anon,authenticated;
 grant execute on function public.rk_nick(text,text),public.rk_start(text,integer),public.rk_koniec(text,uuid,numeric,integer),public.rk_top(integer,boolean,text) to anon;
