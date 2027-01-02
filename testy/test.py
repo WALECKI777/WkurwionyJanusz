@@ -307,6 +307,72 @@ def t_darcie_ryja(b, a):
     assert r['a'][0] == 0 and r['b'][0] > 3 and 2 < r['g'] < 4 and r['hud'], r
 
 
+def t_wyprawa(b, a):
+    """Mapa otwiera kraje po kolei, gwiazdki i magnesy się zapisują, a przycisk po wygranej prowadzi dalej."""
+    for w, h in ((390, 760), (360, 640)):
+        pg = otworz(b, a, w=w, h=h)
+        pg.tap('#zB')
+        pg.tap('[data-k=mapa]')
+        q = pg.locator('#mpZ').bounding_box()
+        assert q['y'] + q['height'] <= h, q
+        pg.tap('#mpS [data-m=cz]')
+        assert pg.is_disabled('#mpJ') and 'Polska' in pg.inner_text('#mpJ')
+    pg.tap('#mpZ')
+    wygraj = """()=>{window.__stop=1;const J=__J,G=J.G;for(let i=0;i<60*400&&G.st==='gra';i++){G.zycie=G.maxz;G.dzwT=0;G.maxc=99;G.winN=99;for(const e of G.ents)if(e.k==='boss'||e.k==='tir')e.hp=Math.min(e.hp,1);J.tick(1/60)}return [G.wygr,J.save.gw]}"""
+    pg.tap('#start', force=True)
+    pg.wait_for_function("__J.G.st==='gra'")
+    r = pg.evaluate(wygraj)
+    assert r[0] and r[1]['pl'] == 7 and 'magnes' in pg.inner_text('#wL'), r
+    assert pg.inner_text('#wE') == 'Dalej: Czechy'
+    pg.tap('#wE')
+    pg.wait_for_selector('#mpJ:not([disabled])')
+    pg.tap('#mpJ')
+    pg.wait_for_function("__J.G.kr==='cz'")
+    r = pg.evaluate(wygraj)
+    assert r[0] and r[1]['cz'] == 7 and not r[1].get('de') and pg.evaluate("[__J.otw('de'),__J.otw('at')]") == [True, False], r
+    pg.reload()
+    pg.wait_for_function('window.__J')
+    assert pg.evaluate("[__J.save.kraj,__J.save.gw.cz]") == ['cz', 7]
+    kod = pg.evaluate('__J.kod()')
+    assert pg.evaluate('k=>__J.odkoduj(k).gw', kod)['cz'] == 7
+    # bez końca zawsze jedzie po Polsce
+    assert pg.evaluate("()=>{const J=__J;J.nowa(true);const r=[J.G.kr,J.G.szyb];J.domenu();return r}") == ['', 1]
+
+
+def t_zasady_krajow(b, a):
+    """Czechy: brak winiety ściąga policję. Niemcy: auto od tyłu boli tylko na czerwonym pasie. Austria: tunel gasi światło i się kończy. Bossowie krajów atakują i dają się pogonić."""
+    pg = otworz(b, a)
+    r = pg.evaluate("""()=>{window.__stop=1;const J=__J,G=J.G,S=J.save,o={};S.gw={pl:7,cz:7,de:7};const jedz=(k,s,f)=>{S.kraj=k;J.nowa();G.nw=G.nb=G.nzd=999;for(let i=0;i<s*60;i++){G.nw=G.nb=G.ng=G.nzd=999;G.ents=G.ents.filter(e=>e.k!=='auto');G.gates=[];f(i);J.tick(1/60);if(i%40===0)J.rysuj(.016)}};
+      let z=0;jedz('cz',45,()=>{if(G.win>0)G.proj=[];if(!G.win&&!z)z=G.t;G.zycie=3;G.tx=0});o.cz=[z>10&&z<25,G.dzwT>0];
+      jedz('cz',30,()=>{G.zycie=3;const p=G.proj.find(p=>p.k==='winieta');if(p)G.tx=p.x});o.win=[G.winN>=3,G.dzwT];
+      jedz('de',40,()=>{G.zycie=3;G.tx=0});o.de=G.dzwT>0;
+      jedz('de',40,()=>{G.zycie=3;const q=G.tyl.map(q=>q.x);G.tx=J.pasy().find(l=>!q.some(x=>Math.abs(x-l)<1))});o.ucieczka=G.dzwT;
+      let c=0,k=0;jedz('at',45,()=>{G.zycie=3;c=Math.max(c,G.ciem);if(c>=1&&G.ciem===0)k=1});o.at=[c,k];
+      for(const q of ['policie','knedel','blitzer','krowa','jodler']){S.kraj='pl';J.nowa();G.plan=[q,q];G.t=49.9;G.ents=[];const r=new Set;for(let i=0;i<60*18;i++){G.zycie=5;for(const e of G.ents)if(e.b===q){e.hp=e.hp0;r.add(e.akt)}J.tick(1/60);for(const p of G.proj)r.add(p.k);if(i%97===0)J.rysuj(.016)}for(const e of G.ents)if(e.b===q)e.hp=1;for(let i=0;i<900&&G.ents.some(e=>e.b===q&&e.st==='jedzie');i++){G.zycie=5;G.tx=G.ents.find(e=>e.b===q).x;J.tick(1/60)}o[q]=[r.size,G.ents.some(e=>e.b===q&&e.st==='jedzie')]}return o}""")
+    assert r['cz'] == [True, True] and r['win'] == [True, 0], r
+    assert r['de'] and r['ucieczka'] == 0 and r['at'] == [1, 1], r
+    for k in ('policie', 'knedel', 'blitzer', 'krowa', 'jodler'):
+        assert r[k][0] >= 3 and not r[k][1], (k, r[k])
+
+
+def t_przyczepy_i_golfetti(b, a):
+    """Golfetti i przyczepy kupuje się w tuningu, większe wymagają gwiazdek, a każda robi swoje."""
+    pg = otworz(b, a, json.dumps({'kasa': 200000, 'lvl': 3, 'gw': {'pl': 1}, 'up': {}, 'tn': {}, 'ar': {}, 'ak': []}))
+    pg.tap('#zT')
+    pg.tap('[data-w]')
+    assert pg.evaluate("[__J.save.woz,__J.save.kasa]") == ['golf', 175000]
+    pg.tap('[data-p=kurnik]')
+    assert pg.evaluate("__J.save.prz") == '' and 'na mapie' in pg.inner_text('[data-p=kurnik]')
+    pg.tap('[data-p=kiosk]')
+    assert pg.evaluate("[__J.save.prz,__J.save.kasa]") == ['kiosk', 163000]
+    pg.tap('[data-w]')
+    assert pg.evaluate("__J.save.woz") == ''
+    r = pg.evaluate("""()=>{window.__stop=1;const J=__J,G=J.G,S=J.save,o={};for(const k of ['','kiosk','kurnik','basen','dom']){S.prz=k;J.nowa();let b=0,ku=0;for(let i=0;i<60*30;i++){G.zycie=Math.max(G.zycie,2);if(G.bon.bigos)b=1;ku=Math.max(ku,G.kury.length);if(k==='basen'&&i===1200){G.proj=[{k:'kotlet',x:G.x,z:-10,tx:G.x,y:1,vy:0,v:1,t:0}];G.przT=0}J.tick(1/60);if(k==='basen'&&i===1200)o.fala=G.przT;if(i%50===0)J.rysuj(.016)}o[k||'bez']=[G.ster,G.maxz,b,ku]}S.woz='golf';S.prz='';J.nowa();o.golf=[G.ster,G.maxz,G.szw];J.rysuj(.016);return o}""")
+    assert r['bez'][0] == 20 and r['dom'][0] < r['basen'][0] < r['kurnik'][0] < r['kiosk'][0] < 20, r
+    assert r['dom'][1] == r['bez'][1] + 2 and r['kiosk'][2] and r['kurnik'][3] and r['fala'] > 10, r
+    assert r['golf'][0] > 20 and r['golf'][1] == r['bez'][1] - 1, r
+
+
 def t_obsada(b, a):
     """Każdy boss z odcinków wjeżdża, atakuje i da się go pogonić."""
     pg = otworz(b, a)
@@ -323,21 +389,22 @@ def t_f16_i_samolot(b, a):
 
 
 def t_bilet_egipt(b, a):
-    """Bilet kosztuje 5000 zł, bez kasy się nie kupi, a trzeci kraj jest zamknięty."""
+    """Bilet kosztuje 5000 zł, bez kasy się nie kupi, a z mapy wraca się do Polski."""
     pg = otworz(b, a)
     pg.evaluate('__J.save.kasa=4999;__J.zakladka(3)')
     pg.tap('[data-k=eg]')
     assert pg.evaluate('[__J.save.kasa,__J.save.kraj]') == [4999, 'pl']
     pg.evaluate('__J.save.kasa=30000;__J.zakladka(3)')
     pg.tap('[data-k=eg]')
-    pg.tap('[data-k=x]')
     assert pg.evaluate('[__J.save.kasa,__J.save.kraj]') == [25000, 'eg']
     r = pg.evaluate("""()=>{window.__stop=1;const J=__J,G=J.G,a=new Set,bo=new Set;J.nowa();for(let i=0;i<60*220&&G.st==='gra';i++){G.zycie=5;G.moc=8;J.tick(1/60);for(const e of G.ents){if(e.k==='auto')a.add(e.m);if(e.k==='boss')bo.add(e.b)}}J.rysuj(.016);return [[...a],[...bo],G.st,J.save.nr,J.save.nrE]}""")
     assert 'wielblad' in r[0] and 'tuktuk' in r[0], r
     assert 'mirek' in r[1] and 'mumia' in r[1], r
     assert r[3] == 1, 'Egipt ruszył licznik poziomów Polski'
     pg.evaluate('__J.domenu();__J.zakladka(3)')
-    pg.tap('[data-k=pl]')
+    pg.tap('[data-k=mapa]')
+    pg.tap('#mpS [data-m=pl]')
+    pg.tap('#mpJ')
     assert pg.evaluate('__J.save.kraj') == 'pl'
 
 

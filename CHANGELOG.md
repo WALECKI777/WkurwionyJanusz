@@ -1,5 +1,15 @@
 # Co nowego
 
+## 5.0 (2 stycznia 2027)
+
+- Wyprawa z Radomia do Portugalii: mapa, gwiazdki i magnesy na lodówkę za każdy kraj
+- Czechy: łap winiety, bo bez nich goni Cię policja. Bossowie: Policajt i Knedel na beczce piwa
+- Niemcy: bez limitu prędkości, a od tyłu mrugają JANUSZOWI. Bossowie: Blitzer i Helmut
+- Austria: serpentyny i tunele, w których widać tylko to, co oświetlisz. Bossowie: Krowa Helga i Jodler w gondoli
+- Golfetti II: zwinniejszy i węższy od Paseratti, życie mniej
+- Cztery przyczepy: kiosk z kiełbasą, kurnik, basen i cały dom. Im większa, tym ciężej skręca
+- Poziom Normalny po rozgrzewce robi się trudniejszy
+
 ## 4.0.1 (2 stycznia 2027)
 
 - Przycisk z głośnikiem w menu i w pauzie wycisza wszystko naraz
