@@ -110,7 +110,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 #syl{align-self:flex-start;margin-bottom:8px;background:var(--yel);color:var(--k);font-weight:900;font-size:18px;padding:3px 10px 5px;border-radius:8px;transform:rotate(-2deg);font-variant-numeric:tabular-nums}
 #ust{display:flex;gap:8px;justify-content:center;margin-top:16px}
 #ust button{background:#000a;border:2px solid #fff;border-radius:22px;height:44px;padding:0 14px;font-size:16px}
-#ust button[aria-pressed=false]{opacity:.62;text-decoration:line-through}
+#ust button{white-space:nowrap;padding:0 11px}#ust button[aria-pressed=false]{opacity:.62;text-decoration:line-through}
 .sp{flex:1}
 #gt{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:20px;text-shadow:0 2px 4px #000;margin-bottom:6px}
 #gt b{font-size:26px;color:var(--yel);font-weight:900}
@@ -161,9 +161,9 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 .dwa{display:grid;grid-template-columns:1fr 1fr;gap:10px}#wT{width:100%;margin-top:8px;font:600 16px/1.2 inherit;border-radius:8px;border:0;padding:8px;color:#14161c;background:#fff;user-select:text;-webkit-user-select:text}
 .drugi{background:none;border:2px solid #fff;border-radius:10px;width:100%;min-height:48px;margin-top:14px;font-size:21px;font-weight:800}
 </style>
-<div id="menu" class="ui"><span id="wer">v2.0</span>
+<div id="menu" class="ui"><span id="wer">v2.1</span>
   <h1><span>Wkurwiony</span><span>Janusz</span><span class="s znak">Lewy pas ↑</span></h1>
-  <div id="ust"><button id="oM" aria-pressed="true">Muzyka</button><button id="oG" aria-pressed="true">Głosy</button><button id="oF" aria-pressed="true">Mocne miganie</button></div>
+  <div id="ust"><button class="radio" aria-label="Zmień stację">Radio: Techno</button><button id="oG" aria-pressed="true">Głosy</button><button id="oF" aria-pressed="true">Mocne miganie</button></div>
   <div class="sp"></div>
   <div id="syl" hidden></div>
   <div id="zak" role="tablist"><button id="zW" role="tab" aria-selected="true">Warsztat</button><button id="zT" role="tab" aria-selected="false">Wiejski tuning</button><button id="zA" role="tab" aria-selected="false">Artefakty</button><button id="zB" role="tab" aria-selected="false">Bilety</button><b id="mk">0 zł</b></div>
@@ -172,7 +172,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
   <div id="tryby"><button id="start" class="start" disabled>Odpalam diesla…<small id="startS">0%</small></button><button id="startB" class="start" disabled>Napierdalanka<small>…</small></button></div>
 </div>
 <div id="zap" class="ui" hidden><div class="znak"><h2>Zapis gry</h2><p>Gra zapisuje się sama w tej przeglądarce. Kod przenosi kasę, tuning i artefakty na inny telefon.</p><textarea id="zpT" rows="5" aria-label="Kod zapisu" spellcheck="false" autocapitalize="off"></textarea><p id="zpI" role="status"></p><button id="zpK" class="start">Kopiuj mój kod</button><div class="dwa"><button id="zpW" class="drugi">Wczytaj wklejony</button><button id="zpZ" class="drugi">Zamknij</button></div></div></div>
-<div id="pz" class="ui" hidden><div class="znak"><h2>Janusz na poboczu</h2><p>Lewy pas poczeka.</p><button id="pzD" class="start">Jadę dalej</button><button id="pzM" class="drugi">Zjeżdżam do garażu</button></div></div>
+<div id="pz" class="ui" hidden><div class="znak"><h2>Janusz na poboczu</h2><p>Lewy pas poczeka.</p><button id="pzD" class="start">Jadę dalej</button><button class="radio drugi">Radio</button><button id="pzM" class="drugi">Zjeżdżam do garażu</button></div></div>
 <div id="wynik" class="ui" hidden><div class="znak"><img id="wF" alt=""><h2 id="wH"></h2><p id="wP"></p><div id="wA" hidden></div><dl id="wL"></dl><button id="wD" class="start"></button><div class="dwa"><button id="wM" class="drugi">Do garażu</button><button id="wK" class="drugi">Wyzwij kumpla</button></div><textarea id="wT" readonly hidden rows="3"></textarea></div></div>
 
 <script type="module">
@@ -181,7 +181,7 @@ const $=i=>document.getElementById(i),R=Math.random,rnd=(a,b)=>a+R()*(b-a),pick=
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* ---------- zapis ---------- */
-let save={kasa:0,rek:0,lvl:1,maxl:1,runs:0,up:{zar:0,palec:0,blacha:0,kur:0},tn:{},ar:{},ak:[],kraj:'pl',bil:{},nrE:1,m:1,g:1,f:RM?0:1};
+let save={kasa:0,rek:0,lvl:1,maxl:1,runs:0,up:{zar:0,palec:0,blacha:0,kur:0},tn:{},ar:{},ak:[],kraj:'pl',bil:{},nrE:1,st:'techno',m:1,g:1,f:RM?0:1};
 try{const s=JSON.parse(localStorage.getItem('janusz-lewy-pas')||'null');if(s)save={...save,...s,up:{...save.up,...s.up},tn:{...s.tn},ar:{...s.ar},ak:[...(s.ak||[])],bil:{...s.bil}}}catch{}
 /* nr = który zestaw bossów. Kto grał w starą wersję i minął Teściową, zaczyna od Straży Miejskiej */
 if(!save.nr)save.nr=save.lvl>1?2:1;
@@ -246,29 +246,45 @@ const GL={
  t_prawy:['tesciowa_na_prawy_gowniarzu','Na prawy! Gówniarzu!'],t_glodna:['tesciowa_glodna_jestem','Głodna jestem!'],t_kosc:['tesciowa_kosc_ci_zostawilam','Kość ci zostawiłam!'],
  helmut:['janusz_zjezdzaj_helmut','Zjeżdżaj, Helmut!'],zablokuj:['janusz_zablokuj_mnie','Zablokuj mnie, kurwa!'],moj:['janusz_moj_kurwa','Mój, kurwa!'],h_verb:['helmut_verboten','Verboten!'],h_bitte:['helmut_bitte_schoen','Bitte schön!'],p_pod:['plotka_poddaje_sie','Poddaję się!'],
  k_co:['kierowca_co_pan_robi','Co pan robi?!'],g_robota:['grazyna_do_roboty','Do roboty!']};
-async function audioStart(){
- if(A.ctx){A.ctx.resume();return}
- const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+/* radio: każda stacja ma 150 BPM (rap w pół tempa) i 16-taktową pętlę, więc błyski i drop zawsze trafiają w bit.
+   Techno to jeden gotowy numer, rap i banger mają cztery warstwy włączane przez warst() */
+const STA={techno:{n:'Techno',f:{baza:'techno'}},rap:{n:'Rap',f:{baza:'rap_baza',hook:'rap_hook',kwas:'rap_kwas',wokal:'rap_wokal'}},banger:{n:'Banger',f:{baza:'m_baza',hook:'m_hook',kwas:'m_kwas',wokal:'m_wokal'}}},IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
+A.pl={};A.nrS=0;A.wroc=false;
+async function plik(u){if(A.pl[u])return A.pl[u];const r=await fetch(u);if(!r.ok)throw r.status;const b=await r.arrayBuffer();return A.pl[u]=await new Promise((ok,no)=>A.ctx.decodeAudioData(b,ok,no))}
+async function stacja(){const nr=++A.nrS,S=STA[save.st];let w;
+ for(let p=0;;p++){try{w=await Promise.all(Object.entries(S.f).map(async([k,f])=>[k,await plik(f+'.mp3')]));break}catch(e){if(p>1||nr!==A.nrS)return;await new Promise(r=>setTimeout(r,1500))}}
+ if(nr!==A.nrS)return;const x=A.ctx,t=x.currentTime+.1;for(const o of A.zr||[]){try{o.g.gain.cancelScheduledValues(0);o.g.gain.setTargetAtTime(0,x.currentTime,.04);o.s.stop(t+.2)}catch{}}
+ A.war={};A.zr=[];A.brk=0;for(const[k,b]of w){const s=x.createBufferSource(),g=x.createGain();g.gain.value=0;s.buffer=b;s.loop=true;s.loopStart=.2;s.loopEnd=.2+(k==='hook'?51.2:25.6);s.connect(g);g.connect(A.lp);s.start(t,.2);A.war[k]=g;A.zr.push({s,g})}A.t0=t-.2;A.gra=save.st;muz()}
+function zbudujAudio(){const C=window.AudioContext||window.webkitAudioContext;if(!C)return false;
+ const st=A.ctx;A.ctx=null;if(st)try{st.close().catch(()=>{})}catch{}
  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
- const x=A.ctx=new C();x.resume();
+ const x=A.ctx=new C();x.resume();A.war=null;A.zr=[];A.cur=null;A.brk=0;A.wroc=false;
  A.out=x.createDynamicsCompressor();A.out.connect(x.destination);
  A.mus=x.createGain();A.mus.gain.value=0;A.lp=x.createBiquadFilter();A.lp.type='lowpass';A.lp.frequency.value=700;A.lp.connect(A.mus);A.mus.connect(A.out);
  A.vox=x.createGain();A.vox.gain.value=1.7;A.vox.connect(A.out);A.sfx=x.createGain();A.sfx.gain.value=.5;A.sfx.connect(A.out);
- const nb=A.noise=x.createBuffer(1,x.sampleRate,x.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=R()*2-1;
- const get=async u=>{const r=await fetch(u);if(!r.ok)throw r.status;const b=await r.arrayBuffer();return new Promise((ok,no)=>x.decodeAudioData(b,ok,no))};
- /* numer w czterech warstwach, wszystkie ruszają w tej samej próbce. Bit co 0,4 s, takt 1,6 s */
- Promise.all(['baza','hook','kwas','wokal'].map(async k=>[k,await get('m_'+k+'.mp3')])).then(w=>{const t=x.currentTime+.1;A.war={};for(const[k,b]of w){const s=x.createBufferSource(),g=x.createGain();g.gain.value=0;s.buffer=b;s.loop=true;s.loopStart=.2;s.loopEnd=.2+(k==='hook'?51.2:25.6);s.connect(g);g.connect(A.lp);s.start(t,.2);A.war[k]=g}A.t0=t-.2;muz()}).catch(()=>{});
- for(const k of Object.keys(GL)){try{A.buf[k]=await get('g/'+GL[k][0]+'.mp3')}catch{}}
-}
+ if(!A.noise||A.noise.sampleRate!==x.sampleRate){const nb=A.noise=x.createBuffer(1,x.sampleRate,x.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=R()*2-1}
+ stacja();glosy();return true}
+async function glosy(){for(const k of Object.keys(GL))if(!A.buf[k])try{A.buf[k]=await plik('g/'+GL[k][0]+'.mp3')}catch{}}
+function audioStart(){
+ if(A.ctx){if(A.wroc)ozyw();else wznow();return}
+ zbudujAudio()}
+/* powrót do gry: iPhone po wyjściu z przeglądarki zostawia martwy dźwięk, czasem nawet ze stanem "running".
+   Dlatego po powrocie pierwszy dotyk stawia cały silnik od nowa; pliki są już w pamięci, więc trwa to chwilę */
+function ozyw(){if(!A.ctx)return;if(A.wroc&&(IOS||A.ctx.state!=='running'))zbudujAudio();else if(A.ctx.state!=='running')wznow();A.wroc=false}
+function wznow(){A.ctx?.resume().catch(()=>{})}
+for(const e of['touchend','click','keydown'])document.addEventListener(e,()=>{if(A.ctx&&!document.hidden&&(A.wroc||A.ctx.state!=='running'))ozyw()},true);
+addEventListener('pagehide',()=>{if(A.ctx)A.wroc=true});
 function muz(){if(!A.ctx)return;const t=A.ctx.currentTime,gra=G.st==='gra'&&!G.pauza||G.st==='walka';
  A.mus.gain.setTargetAtTime(save.m?(gra?(G.kur>0?.62:.46):.3):0,t,.15);A.lp.frequency.setTargetAtTime(gra?(G.kur>0?18000:G.t<4&&G.st==='gra'?2500:9000):600,t,.25);A.vox.gain.value=save.g?1.7:0;warst()}
 /* które warstwy grają: spokojna jazda, boss, kurwica */
 function warst(){if(!A.war||!A.ctx)return;const t=A.ctx.currentTime;if(t<(A.brk||0))return;const gra=G.st==='gra'&&!G.pauza,k=G.kur>0,b=gra&&zywi(),
- c=G.st==='walka'?{baza:1,hook:.35,kwas:.85,wokal:.45}:!gra?{baza:.8,hook:.55,kwas:0,wokal:0}:k?{baza:1,hook:.95,kwas:.8,wokal:.9}:b?{baza:1,hook:.3,kwas:1,wokal:.9}:{baza:1,hook:G.t>6?.95:0,kwas:G.combo>=25?.45:0,wokal:G.t>19?.75:0};
- if(!save.g)c.wokal=0;for(const q in c)A.war[q].gain.setTargetAtTime(c[q],t,.05)}
+ wal=G.st==='walka',rap=A.gra==='rap';let c;
+ if(rap)c=wal?{baza:1,hook:.5,kwas:.55,wokal:.9}:!gra?{baza:.8,hook:.9,kwas:0,wokal:0}:k?{baza:1,hook:.6,kwas:1,wokal:.9}:b?{baza:1,hook:.35,kwas:.95,wokal:.95}:{baza:1,hook:.9,kwas:G.combo>=25?.5:0,wokal:G.t>6?1:0};
+ else c=wal?{baza:1,hook:.35,kwas:.85,wokal:.45}:!gra?{baza:.8,hook:.55,kwas:0,wokal:0}:k?{baza:1,hook:.95,kwas:.8,wokal:.9}:b?{baza:1,hook:.3,kwas:1,wokal:.9}:{baza:1,hook:G.t>6?.95:0,kwas:G.combo>=25?.45:0,wokal:G.t>19?.75:0};
+ if(!save.g)c.wokal=0;for(const q in A.war)A.war[q].gain.setTargetAtTime(c[q],t,.05)}
 /* przerwa i drop równo na takt: bit znika, szum rośnie, wszystko wraca naraz */
 function drop(min=1.1){if(!A.war||fast||A.ctx.state!=='running')return;const t=A.ctx.currentTime;let d=1.6-((t-A.t0-.2)%1.6+1.6)%1.6;while(d<min)d+=1.6;A.brk=t+d;const w=A.war;for(const q in w)w[q].gain.cancelScheduledValues(t);
- w.baza.gain.setTargetAtTime(0,t,.015);w.kwas.gain.setTargetAtTime(0,t,.03);w.wokal.gain.setTargetAtTime(0,t,.03);w.hook.gain.setTargetAtTime(.55,t,.05);w.baza.gain.setValueAtTime(1,t+d);w.kwas.gain.setValueAtTime(1,t+d);
+ for(const q in w){w[q].gain.setTargetAtTime(q==='hook'?.55:0,t,.02);if(q==='baza'||q==='kwas')w[q].gain.setValueAtTime(1,t+d)}
  if(save.m){const s=A.ctx.createBufferSource(),f=A.ctx.createBiquadFilter(),g=A.ctx.createGain();s.buffer=A.noise;s.loop=true;f.type='bandpass';f.Q.value=1.4;f.frequency.setValueAtTime(400,t);f.frequency.exponentialRampToValueAtTime(8000,t+d);g.gain.setValueAtTime(.01,t);g.gain.exponentialRampToValueAtTime(.4,t+d-.02);g.gain.linearRampToValueAtTime(0,t+d);s.connect(f);f.connect(g);g.connect(A.sfx);s.start(t);s.stop(t+d)}
  setTimeout(()=>{if(G.st!=='gra')return;G.basF=0;trzes(.55);Z.bum();warst()},d*1000)}
 let dymT=0;
@@ -547,7 +563,7 @@ function menu(){
  $('mk').textContent=save.kasa+' zł';$('garaz').hidden=!!zakl;$('tuning').hidden=!zakl;$('zW').setAttribute('aria-selected',!zakl);$('zT').setAttribute('aria-selected',zakl===1);$('zA').setAttribute('aria-selected',zakl===2);$('zB').setAttribute('aria-selected',zakl===3);
  $('tuning').innerHTML=zakl===3?[['pl','Polska','Autostrada, TIR-y, Teściowa',0],['eg','Egipt','Każdy jeździ jak chce, +50% kasy',10000],['x','Kraj nr 3','Soon… Janusz pakuje walizki',20000],['z','Zapis gry','Przenieś kasę na inny telefon',0]].map(([k,n,d,c])=>{const ma=k==='pl'||save.bil[k],t=save.kraj===k;return`<button data-k="${k}" class="bil ${t?'on':k==='x'?'soon':!ma&&k!=='z'&&c>save.kasa?'nie':''}"><b>${n}</b><span class="c">${t?'Tu jesteś':k==='z'?'Otwórz':ma?'Jedziemy':c+' zł'}</span><small>${d}</small></button>`}).join(''):zakl===2?[...AR].sort((a,b)=>(save.ak.includes(b.id)-save.ak.includes(a.id))||(!!save.ar[b.id]-!!save.ar[a.id])).map(a=>{const l=save.ar[a.id]||0;return`<button data-a="${a.id}" class="art ${save.ak.includes(a.id)?'on':l?'':'brak'}">${ico(a)}<b>${l?a.n:'???'}</b><small>${l?`<i>${'★'.repeat(l)}</i> `+a.d(a.w[l-1]):'wypada z bossa'}</small></button>`}).join(''):TN.map(u=>{const v=save.tn[u.id]||0;return`<button data-t="${u.id}" class="${v===2?'on':v?'mam':u.c>save.kasa?'nie':''}"><b>${u.n}</b><span class="c">${v===2?'Założone':v?'Załóż':u.c+' zł'}</span><small>${u.d}</small></button>`}).join('');
  $('garaz').innerHTML=UP.map(u=>{const l=save.up[u.id],m=l>=u.max;return`<button data-u="${u.id}" class="${m?'max':cena(u)>save.kasa?'nie':''}"><b>${u.n}</b><span class="c">${m?'MAX':cena(u)+' zł'}</span><small>${m?u.d(l):u.d(l+1)}</small></button>`}).join('');
- for(const[i,k]of[['oM','m'],['oG','g'],['oF','f']])$(i).setAttribute('aria-pressed',!!save[k]);
+ radio();for(const[i,k]of[['oG','g'],['oF','f']])$(i).setAttribute('aria-pressed',!!save[k]);
  if(gotowe){$('start').disabled=false;$('startB').disabled=!BIJ;$('startB').innerHTML=`Napierdalanka<small>${BIJ?'Teraz: '+BIJ.nast():'…'}</small>`;$('start').innerHTML=`Jazda!<small>${save.kraj==='eg'?'Egipt':'Poziom '+save.lvl}: ${nazwa(plan(save[etK()])[1])}${save.rek?'<br>Rekord: '+save.rek:''}</small>`}}
 for(const[i,k]of[['zW',0],['zT',1],['zA',2],['zB',3]])$(i).onclick=()=>{zakl=k;menu();$('tuning').scrollLeft=0};
 $('tuning').onclick=e=>{const b=e.target.closest('button');if(!b)return;audioStart();
@@ -559,13 +575,17 @@ $('tuning').onclick=e=>{const b=e.target.closest('button');if(!b)return;audioSta
  if(!v){if(u.c>save.kasa)return;save.kasa-=u.c;save.tn[u.id]=2;Z.plus();if(u.id==='tuba')Z.bas();else Z.bum();G.blysk=1;for(let i=0;i<16;i++)part(rnd(-1.4,1.4),rnd(.3,2),rnd(-1,2.4),rnd(-3,3),rnd(2,6),rnd(0,4),.7,.7,pick([ORA,WAR]),1,9)}
  else{save.tn[u.id]=v===2?1:2;Z.traf()}zapisz();menu();$('tuning').scrollLeft=x};
 $('garaz').onclick=e=>{const b=e.target.closest('button');if(!b)return;audioStart();const u=UP.find(u=>u.id===b.dataset.u),c=cena(u);if(save.up[u.id]>=u.max||c>save.kasa)return;save.kasa-=c;save.up[u.id]++;zapisz();Z.plus();menu()};
-for(const[i,k]of[['oM','m'],['oG','g'],['oF','f']])$(i).onclick=()=>{save[k]=save[k]?0:1;zapisz();audioStart();muz();menu()};
+/* kolejka: Techno, Rap, Banger, cisza i od nowa */
+const radio=()=>{for(const b of document.querySelectorAll('.radio')){b.textContent=save.m?'Radio: '+STA[save.st].n:'Radio: cisza';b.setAttribute('aria-pressed',!!save.m)}};
+function przelacz(){const k=Object.keys(STA),i=save.m?k.indexOf(save.st)+1:0,nowy=!A.ctx;if(i<k.length){save.st=k[i];save.m=1}else save.m=0;zapisz();audioStart();if(!nowy&&save.m&&A.gra!==save.st)stacja();else muz();radio();if(save.m)szum(.25,2600,.2,{f2:700,q:3})}
+addEventListener('click',e=>{if(e.target.closest?.('.radio'))przelacz()});
+for(const[i,k]of[['oG','g'],['oF','f']])$(i).onclick=()=>{save[k]=save[k]?0:1;zapisz();audioStart();muz();menu()};
 $('start').onclick=()=>{audioStart();nowa()};$('startB').onclick=()=>{audioStart();zakl=0;BIJ.wejdz(1)};
 /* zapis gry jako kod: JANUSZ-<dane>-<suma kontrolna>. Wczytany kod jest sprawdzany i przycinany do zakresów */
 const suma=t=>{let h=7;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;return h.toString(36)};
 const kod=()=>{const t=btoa(unescape(encodeURIComponent(JSON.stringify(save)))).replace(/=+$/,'');return`JANUSZ-${t}-${suma(t)}`};
 function odkoduj(k){const m=/^JANUSZ-([A-Za-z0-9+/]+)-([a-z0-9]+)$/.exec(k.replace(/\s+/g,''));if(!m||suma(m[1])!==m[2])return null;let s;try{s=JSON.parse(decodeURIComponent(escape(atob(m[1]))))}catch{return null}if(!s||typeof s!=='object')return null;
- const n=(v,a,b)=>{v=Math.floor(Number(v));return Number.isFinite(v)?cl(v,a,b):a},o={kasa:n(s.kasa,0,9999999),rek:n(s.rek,0,99999),lvl:n(s.lvl,1,999),maxl:n(s.maxl,1,999),runs:n(s.runs,0,999999),nr:n(s.nr,1,999),nrE:n(s.nrE,1,999),up:{},tn:{},ar:{},ak:[],bil:{},m:s.m?1:0,g:s.g?1:0,f:s.f?1:0};
+ const n=(v,a,b)=>{v=Math.floor(Number(v));return Number.isFinite(v)?cl(v,a,b):a},o={kasa:n(s.kasa,0,9999999),rek:n(s.rek,0,99999),lvl:n(s.lvl,1,999),maxl:n(s.maxl,1,999),runs:n(s.runs,0,999999),nr:n(s.nr,1,999),nrE:n(s.nrE,1,999),up:{},tn:{},ar:{},ak:[],bil:{},st:STA[s.st]?s.st:'techno',m:s.m?1:0,g:s.g?1:0,f:s.f?1:0};
  for(const u of UP)o.up[u.id]=n(s.up?.[u.id],0,u.max);for(const u of TN){const v=n(s.tn?.[u.id],0,2);if(v)o.tn[u.id]=v}for(const a of AR){const v=n(s.ar?.[a.id],0,3);if(v)o.ar[a.id]=v}
  if(Array.isArray(s.ak))o.ak=AR.map(a=>a.id).filter(k=>s.ak.includes(k)&&o.ar[k]).slice(0,3);if(s.bil?.eg)o.bil.eg=1;o.kraj=s.kraj==='eg'&&o.bil.eg?'eg':'pl';o.bij={pok:n(s.bij?.pok,0,4),ng:n(s.bij?.ng,0,99),wyg:n(s.bij?.wyg,0,99999)};return o}
 let zpP=null;function zapOkno(){$('zap').hidden=false;$('zpT').value='';$('zpI').textContent='';$('zpW').textContent='Wczytaj wklejony';zpP=null}
@@ -575,7 +595,7 @@ $('zpT').oninput=()=>{zpP=null;$('zpW').textContent='Wczytaj wklejony';$('zpI').
 $('zpW').onclick=()=>{const t=$('zpT').value;if(zpP===t){Object.assign(save,odkoduj(t));zapisz();zpP=null;$('zap').hidden=true;Z.plus();swiat(pory());menu();muz();return}
  const o=odkoduj(t);if(!o){$('zpI').textContent='To nie jest dobry kod. Wklej cały, od JANUSZ do końca.';return}zpP=t;$('zpI').textContent=`W kodzie jest ${o.kasa} zł. Twoje obecne ${save.kasa} zł przepadnie.`;$('zpW').textContent='Tak, wczytaj'};$('wD').onclick=()=>nowa();$('wK').onclick=async()=>{const t=`Pogoniłem ${G.pog} aut na prawy${G.wygr?`, ${nazwa(G.plan[1])} też`:''}. Przebij, jak umiesz! ${location.origin+location.pathname}`;try{await navigator.clipboard.writeText(t);$('wK').textContent='Skopiowane, wklej!'}catch{const a=$('wT');a.value=t;a.hidden=false;a.focus();a.select()}};
 $('wM').onclick=$('pzM').onclick=domenu;$('pauza').onclick=()=>pauza(true);$('pzD').onclick=()=>{audioStart();pauza(false)};
-document.addEventListener('visibilitychange',()=>{if(document.hidden){pauza(true);BIJ?.pauza(true);A.ctx?.suspend()}else A.ctx?.resume()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pauza(true);BIJ?.pauza(true);if(A.ctx){A.wroc=true;A.ctx.suspend().catch(()=>{})}}else wznow()});
 /* palec */
 const cv=$('c');let ptr=null,px0=0;
 cv.addEventListener('pointerdown',e=>{ptr=e.pointerId;px0=e.clientX;try{cv.setPointerCapture(ptr)}catch{}A.ctx?.resume()});
@@ -862,8 +882,8 @@ async function start(){
  swiat(pory());
  /* rozgrzewka shaderów, żeby pierwszy TIR i kurwica nie przycięły */
  const ukr=[...tir,...Object.values(BM),...Object.values(TG),ne,rakM[0],basP,sli,parM,kapM[0],pies,...cele.slice(0,1),...brk.slice(0,1),...bec.slice(0,1),kol,poc[0]].map(o=>[o,o.visible]);ukr.forEach(([o])=>o.visible=true);rdr.compile(sc,cam);ukr.forEach(([o,x])=>o.visible=x);
- try{const m=await import('./bijatyka.js?v=2.0');BIJ=m.default({THREE,geo,scal,box,cyl,cvs,F,mat,matF,skora,lak,rdr,sc,A,Z,ton,szum,mow,muz,save,zapisz,BM,G,ludz,tab,PG,audioStart,domenu});BIJ.rozgrzej()}catch(e){console.error(e)}
- gotowe=true;menu();window.__J={BIJ,kod,odkoduj,pory,swiat,A,drop,bonus,salto,slimak,AR,artefakt,BS,plan,spotkanie,zakladka:z=>{zakl=z;menu()},G,tick,D,nowa,save,rysuj,cisn,domenu,rdr,zPrzyspieszeniem:f=>fast=f};
+ try{const m=await import('./bijatyka.js?v=2.1');BIJ=m.default({THREE,geo,scal,box,cyl,cvs,F,mat,matF,skora,lak,rdr,sc,A,Z,ton,szum,mow,muz,save,zapisz,BM,G,ludz,tab,PG,audioStart,domenu});BIJ.rozgrzej()}catch(e){console.error(e)}
+ gotowe=true;menu();window.__J={audioStart,zbudujAudio,STA,BIJ,kod,odkoduj,pory,swiat,A,drop,bonus,salto,slimak,AR,artefakt,BS,plan,spotkanie,zakladka:z=>{zakl=z;menu()},G,tick,D,nowa,save,rysuj,cisn,domenu,rdr,zPrzyspieszeniem:f=>fast=f};
  let ak=0,warT=0;const petla=t=>{requestAnimationFrame(petla);if(window.__stop)return;const dt=Math.min(.05,last?(t-last)/1000:.016);last=t;
   if(wB()){BIJ.krok(dt);return}
   if(G.st==='gra'&&!G.pauza){const k=(kl.ArrowRight||kl.d?1:0)-(kl.ArrowLeft||kl.a?1:0);if(k){G.tx=cl(G.tx+k*13*dt,-3.45,3.45);$('palec').hidden=true}ak+=dt;let n=0;while(ak>=1/60&&n++<4){ak-=1/60;tick(1/60)}if(G.t>5)$('palec').hidden=true;if((warT+=dt)>.4){warT=0;warst()}hud();ryj(dt)}

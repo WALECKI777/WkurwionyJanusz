@@ -157,6 +157,55 @@ def t_bijatyka_nagroda(b, a):
     assert pg.evaluate("JSON.parse(localStorage.getItem('janusz-lewy-pas')).kasa") == r[-1][2]
 
 
+GRA = """async()=>{const A=__J.A,x=A.ctx,a=x.createAnalyser(),d=new Float32Array(2048);A.mus.connect(a);const t=x.currentTime;let m=0;for(let i=0;i<14;i++){await new Promise(r=>setTimeout(r,100));a.getFloatTimeDomainData(d);for(const v of d)m=Math.max(m,Math.abs(v))}return [x.state,+(x.currentTime-t).toFixed(1),+m.toFixed(3),A.gra]}"""
+
+
+def t_radio(b, a):
+    """Każda stacja gra, przełącza się jednym przyciskiem i zostaje po odświeżeniu."""
+    pg = otworz(b, a)
+    pg.evaluate('()=>{window.__stop=1;__J.save.m=0;__J.save.st="banger"}')
+    for st in ('techno', 'rap', 'banger'):
+        pg.tap('#ust .radio')
+        pg.wait_for_function('s=>__J.A.gra===s', arg=st)
+        pg.wait_for_timeout(600)
+        r = pg.evaluate(GRA)
+        assert r[0] == 'running' and r[1] > .5 and r[2] > .02 and r[3] == st, (st, r)
+        assert st in pg.inner_text('#ust .radio').lower()
+    pg.tap('#ust .radio')
+    pg.wait_for_timeout(1500)
+    assert 'cisza' in pg.inner_text('#ust .radio') and pg.evaluate(GRA)[2] < .01
+    pg.tap('#ust .radio')
+    pg.tap('#ust .radio')
+    pg.reload()
+    pg.wait_for_function('window.__J')
+    assert 'Rap' in pg.inner_text('#ust .radio')
+
+
+def t_powrot_iphone(b, a):
+    """Wyjście z przeglądarki i powrót na iPhonie: po dotknięciu dźwięk gra dalej, kilka razy z rzędu."""
+    ctx = b.new_context(viewport={'width': 390, 'height': 760}, has_touch=True, is_mobile=True, user_agent='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1')
+    pg = ctx.new_page()
+    pg.set_default_timeout(90000)
+    pg.on('pageerror', lambda e: BLEDY.append('wyjątek: ' + str(e)[:300]))
+    pg.goto(a)
+    pg.wait_for_function('window.__J', timeout=180000)
+    pg.tap('#start', force=True)
+    pg.wait_for_function("__J.G.st==='gra'&&__J.A.war")
+    pg.evaluate('()=>{window.__stop=1}')
+    for i in range(3):
+        # iPhone zostawia zamknięty albo martwy silnik
+        pg.evaluate("""i=>{window.stary=__J.A.ctx;Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange'));if(i===1)stary.close()}""", i)
+        pg.wait_for_timeout(200)
+        pg.evaluate("()=>{Object.defineProperty(document,'hidden',{value:false,configurable:true});document.dispatchEvent(new Event('visibilitychange'))}")
+        assert pg.is_visible('#pzD')
+        pg.tap('#pzD', force=True)
+        pg.wait_for_function('__J.A.ctx!==stary&&__J.A.war')
+        pg.wait_for_timeout(600)
+        r = pg.evaluate(GRA)
+        assert r[0] == 'running' and r[1] > .5 and r[2] > .02, (i, r)
+    assert pg.evaluate('Object.keys(__J.A.buf).length') > 25, 'zginęły głosy'
+
+
 def main():
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Cichy)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
