@@ -173,7 +173,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 @media(max-height:720px){#menu h1{font-size:min(44px,10.6vw)}#menu h1 span{display:inline}#menu h1 span+span:before{content:' '}#menu h1 .s{display:none}#tryby2{margin-top:10px}#tryby2 button{height:42px}#scL{height:34vh}#ust{margin-top:8px}#trud{margin-top:7px}#trud button{height:40px}#tryby .start{padding:9px 4px 10px}#garaz button{min-height:58px;padding:4px 9px}#tuning{grid-template-rows:repeat(2,minmax(58px,auto))}}
 #wA.sc{grid-template-columns:1fr;cursor:pointer}
 </style>
-<div id="menu" class="ui"><span id="wer">v3.2</span>
+<div id="menu" class="ui"><span id="wer">v3.3</span>
   <h1><span>Wkurwiony</span><span>Janusz</span><span class="s znak">Lewy pas ↑</span></h1>
   <div id="ust"><button class="radio" aria-label="Zmień stację">Radio: Techno</button><button id="oG" aria-pressed="true">Głosy</button><button id="oF" aria-pressed="true">Mocne miganie</button></div>
   <div class="sp"></div>
@@ -647,7 +647,7 @@ function koniec(){
  $('wD').textContent=w?`Dalej: ${nazwa(plan(save[etK()])[1])}`:'Jeszcze raz, kurwa';if(!w&&!wB)mow('g_robota',7);muz()}
 /* ---------- Ściana chwały Janusza: ranking w Supabase, sama baza jest w baza/ranking.sql.
    Klucz "publishable" jest jawny z założenia: pozwala tylko wołać funkcje rk_*, tabel nie widać */
-const RKC=window.__RK||{url:'',key:''},NICK=/^[0-9A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż _.-]{3,14}$/,dkm=v=>(Math.floor(v*100)/100).toFixed(2).replace('.',',')+' km';
+const RKC=window.__RK||{url:'https://chvmevfzbwccsfxxqejy.supabase.co',key:'sb_publishable_0vkdGF9rBCx3Do9rw_0KDg_hJxg19Ov'},NICK=/^[0-9A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż _.-]{3,14}$/,dkm=v=>(Math.floor(v*100)/100).toFixed(2).replace('.',',')+' km';
 const rk=async(f,d)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);try{const o=await fetch(`${RKC.url}/rest/v1/rpc/${f}`,{method:'POST',headers:{apikey:RKC.key,'Content-Type':'application/json'},body:JSON.stringify(d),signal:c.signal});if(!o.ok)throw o.status;return await o.json()}finally{clearTimeout(t)}};
 const RK={jest:!!RKC.url,bieg:null,tr:0,zaw:false,nr:0,
  start(){RK.bieg=null;if(!RK.jest||!save.nick)return;RK.bieg=rk('rk_start',{p_klucz:save.klucz,p_tr:save.tr}).catch(()=>null)},
@@ -1107,7 +1107,7 @@ async function start(){
  swiat(pory());
  /* rozgrzewka shaderów, żeby pierwszy TIR i kurwica nie przycięły */
  const ukr=[...tir,f16E,samE,...Object.values(BM),...Object.values(TG),ne,rakM[0],basP,sli,parM,kapM[0],pies,...cele.slice(0,1),...brk.slice(0,1),...bec.slice(0,1),kol,poc[0]].map(o=>[o,o.visible]);ukr.forEach(([o])=>o.visible=true);rdr.compile(sc,cam);ukr.forEach(([o,x])=>o.visible=x);
- try{const m=await import('./bijatyka.js?v=3.2');BIJ=m.default({THREE,geo,scal,box,cyl,cvs,F,mat,matF,skora,lak,rdr,sc,A,Z,ton,szum,mow,muz,save,zapisz,BM,G,ludz,tab,PG,audioStart,domenu});BIJ.rozgrzej()}catch(e){console.error(e)}
+ try{const m=await import('./bijatyka.js?v=3.3');BIJ=m.default({THREE,geo,scal,box,cyl,cvs,F,mat,matF,skora,lak,rdr,sc,A,Z,ton,szum,mow,muz,save,zapisz,BM,G,ludz,tab,PG,audioStart,domenu});BIJ.rozgrzej()}catch(e){console.error(e)}
  gotowe=true;menu();if(RK.jest&&!save.nick)RK.pytaj();window.__J={RK,zdarzenie,TN,pasy:()=>L,TR,szperacz,jupitery,komplet,KODY,skrot,audioStart,zbudujAudio,STA,BIJ,kod,odkoduj,pory,swiat,A,drop,bonus,salto,slimak,AR,artefakt,BS,plan,spotkanie,zakladka:z=>{zakl=z;menu()},G,tick,D,nowa,save,rysuj,cisn,domenu,rdr,zPrzyspieszeniem:f=>fast=f};
  let ak=0,warT=0;const petla=t=>{requestAnimationFrame(petla);if(window.__stop)return;const dt=Math.min(.05,last?(t-last)/1000:.016);last=t;
   if(wB()){BIJ.krok(dt);return}

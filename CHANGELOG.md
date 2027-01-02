@@ -1,9 +1,13 @@
 # Co nowego
 
+## 3.3 (2 stycznia 2027)
+
+- Ściana chwały Janusza działa: przy wejściu wpisujesz nick
+
 ## 3.2 (2 stycznia 2027)
 
 - Nowy tryb Bez końca: jedziesz, aż padniesz, liczą się kilometry
-- Ściana chwały Janusza: ranking z nickami, tygodniowy i od zawsze, osobno na każdy poziom (włącza się po podpięciu bazy)
+- Ściana chwały Janusza: ranking z nickami, tygodniowy i od zawsze, osobno na każdy poziom
 - Więcej miejsca w menu na niskich ekranach
 
 ## 3.1 (2 stycznia 2027)
