@@ -281,7 +281,8 @@ function koniec(w){S.faza='koniec';G.st='walkaK';hud.hidden=true;const i=KOL.ind
 
 /* ---------- wybór rywala ---------- */
 function ustawRywala(k){for(const q in rig)rig[q].root.visible=false;rigF('janusz').root.visible=true;rigF(k).root.visible=true;tlo(k);if(pojA)pojA.visible=false;const b=DEF[k].poj;
- if(!pojazd[b]){const g=pojazd[b]=BM[b].clone();g.visible=true;const s=BM[b].sk*(b==='zdzichu'?.72:.9);g.scale.setScalar(s);g.position.set(b==='zdzichu'?4.9:4.2,0,b==='zdzichu'?-4.3:-3.6);g.rotation.y=-.75;sc.add(g)}pojA=pojazd[b];pojA.visible=true}
+ if(!pojazd[b]){const g=pojazd[b]=BM[b].clone();g.traverse(m=>{if(m.name==='kierowca')m.visible=false}); // kierowca właśnie się bije
+  g.visible=true;const s=BM[b].sk*(b==='zdzichu'?.72:.9);g.scale.setScalar(s);g.position.set(b==='zdzichu'?4.9:4.2,0,b==='zdzichu'?-4.3:-3.6);g.rotation.y=-.75;sc.add(g)}pojA=pojazd[b];pojA.visible=true}
 function wejdz(n){if(n)wybI=save.bij.pok;G.st='walkaW';S.faza='wybor';S.pauza=false;hud.hidden=kon.hidden=true;document.getElementById('menu').hidden=true;wyb.hidden=false;const b=save.bij;wybI=cl(wybI,0,Math.min(4,b.pok));riv=KOL[wybI];ustawRywala(riv);J=nowyF('janusz',-.95,1,false);X=nowyF(riv,.95,-1,true);S.wol=1;S.kl=null;S.poc=[];
  $('wKn').textContent=DEF[riv].n;$('wKo').textContent=DEF[riv].op;$('wGs').textContent=wybI<b.pok?'Już leżał. Można poprawić.':'Podwójna kasa za pierwszy raz';
  $('wLis').innerHTML=KOL.map((k,i)=>`<button data-i="${i}" class="${i===wybI?'on':''}" ${i>b.pok?'disabled':''}>${i>b.pok?'?':DEF[k].n}</button>`).join('');rozmiar();muz()}
