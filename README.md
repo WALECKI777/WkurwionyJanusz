@@ -31,7 +31,7 @@ i wchodzisz na http://localhost:8000. Edycję sylwestrową włączysz adresem z 
 - Baza: darmowy Supabase, całość w `baza/ranking.sql` (SQL Editor, wklej, Run)
 - W `index.html` stała `RKC`: adres projektu i klucz **publishable**. Ten klucz jest jawny i tak ma być. Klucza `secret` / `service_role` ani hasła do bazy nigdy nie wrzucaj do repo
 - Puste `RKC` = gra działa bez rankingu
-- Wyprawa (5.0): modele krajów, bossów i przyczep są w `europa.js`, zasady krajów w `index.html` (szukaj `TRASA` i `kraje(`)
+- Wyprawa (5.0): modele krajów, bossów i przyczep są w `europa.js` (Czechy, Niemcy, Austria) i `zachod.js` (od Włoch do Portugalii), zasady krajów w `index.html` (szukaj `TRASA` i `kraje(`)
 - Gra 4.0: tabela `spychania` trzyma przez 30 dni, kto kogo wyprzedził. Mikrofon działa tylko w telefonie, do bazy nic z niego nie idzie
 - Ktoś nabroił: w tabeli `gracze` ustaw `ban` na `true`. Zakazane słowa w nickach: tabela `zakazane`
 
